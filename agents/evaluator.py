@@ -134,6 +134,81 @@ class HeuristicEvaluator(Evaluator):
         return score
 
 
+# SearchScorer-style leaf (SOT-2559, external-knowledge escalation rung 6).
+#
+# PORTABILITY DETERMINATION (recorded, acceptance criterion #1): the
+# competition's home-grown top solution is the live-leaderboard agent
+# "SearchScorer" (rating 660.5μ; the ladder is TrueSkill-style, baseline 600 —
+# confirmed on the PTCG AI Battle competition overview). "SearchScorer" is a
+# submission NAME, not a documented algorithm: the competition ships no public
+# write-up of its internals. Its name plus the only public sample agents (a
+# rule-based sample and a hand-heuristic notebook) indicate a SEARCH + static
+# state-SCORER bot, NOT a learned/GPU model. Therefore the advantage is
+# **portable as logic** (an attribute-only state scorer inside a search) with
+# **no non-portable GPU weights** to import — but the verbatim scorer is NOT
+# available, so we port the STYLE (a richer attribute-only positional leaf)
+# under this repo's offline/deterministic exec constraints, and judge it on the
+# SOT-2557 leak-free CV. If the ported leaf beats the public reference, suspect
+# over-fit (SOT-2402 net-lesson: the 660.5μ edge is SearchScorer + deck jointly,
+# not the deck alone — so we move the LEAF, not the deck).
+#
+# The scorer keeps the champion's exact base side-score (so terminal handling
+# and the SOT-1697 deck-preservation gradient are inherited verbatim) and ADDS a
+# small set of attribute-only positional terms, all opt-in (each weight 0 =>
+# that term contributes nothing, so with every ss_* weight 0 the value is
+# byte-identical to HeuristicEvaluator). No per-card weight tables (forbidden).
+SS_DEFAULT_WEIGHTS = {
+    **DEFAULT_WEIGHTS,
+    # Attacker readiness: energy attached to the ACTIVE Pokémon is offensive
+    # pressure (a threat that can KO), distinct from the flat `energy` term that
+    # counts bench energy equally. A passive 0-energy Active is not a threat.
+    "ss_active_energy": 0.25,   # bonus per Energy on the Active (>=0)
+    # Board resilience (wipe insurance): a saturating bonus for having a bench
+    # at all — 0->1 bench prevents a board wipe, 3->4 barely matters (front
+    # loaded, unlike the uncapped `pokemon` term). Attribute-only.
+    "ss_bench_presence": 0.4,   # bonus per bench Pokémon up to the cap (>=0)
+    "ss_bench_cap": 2,          # bench Pokémon counted; 0 disables
+    # Prize-race urgency: prizes are the win condition, so leaf value should
+    # sharpen near lethal. `prize_taken` is linear; this adds a convex term in
+    # taken=(6-remaining) so being 1 prize from the win is valued more sharply
+    # than being 1 prize in. Applied per-side => (taken_me^2 - taken_opp^2)
+    # correctly rewards LEADING the prize race, not just taking prizes.
+    "ss_prize_pressure": 0.15,  # convex prize-race bonus (>=0); 0 disables
+}
+
+
+class SearchScorerEvaluator(HeuristicEvaluator):
+    """SearchScorer-style static leaf (SOT-2559): the champion heuristic plus
+    attribute-only positional terms (attacker readiness, board resilience,
+    prize-race urgency). Opt-in; every ss_* weight 0 => byte-identical to the
+    champion ``HeuristicEvaluator``. Overridable via ``eval_weights``."""
+
+    def __init__(self, weights: dict | None = None):
+        self.weights = dict(SS_DEFAULT_WEIGHTS)
+        if weights:
+            self.weights.update(weights)
+
+    def _side_score(self, p) -> float:
+        score = super()._side_score(p)   # champion base (terminal + deck-guard)
+        w = self.weights
+        active = list(getattr(p, "active", None) or ())
+        bench = list(getattr(p, "bench", None) or ())
+        ae = w.get("ss_active_energy", 0.0)
+        if ae:
+            for pk in active:
+                if pk is not None:
+                    score += ae * len(getattr(pk, "energies", None) or ())
+        cap = w.get("ss_bench_cap", 0) or 0
+        if cap:
+            score += w.get("ss_bench_presence", 0.0) * min(len(bench), cap)
+        pp = w.get("ss_prize_pressure", 0.0)
+        if pp:
+            prize = getattr(p, "prize", None) or ()
+            taken = max(0, PRIZE_START - len(prize))
+            score += pp * (taken * taken)
+        return score
+
+
 def make_evaluator(spec, card_index=None) -> Evaluator:
     """Resolve an evaluator spec: an Evaluator instance passes through;
     "heuristic"/None builds the default heuristic.
@@ -142,15 +217,23 @@ def make_evaluator(spec, card_index=None) -> Evaluator:
     path (main.py) never imports the value-net modules:
       - ``{"learned": "<weights.json>"}`` (or ``{"type": "learned",
         "weights": "<path>"}``) loads a ``LearnedEvaluator`` from exported JSON.
+    SearchScorer-style leaf (SOT-2559) is opt-in via a string or dict spec:
+      - ``"searchscorer"`` builds the default SearchScorer leaf;
+      - ``{"searchscorer": {<eval_weights>}}`` overrides its feature weights.
     Unknown specs raise."""
     if isinstance(spec, Evaluator):
         return spec
     if spec in (None, "heuristic"):
         return HeuristicEvaluator()
+    if spec == "searchscorer":
+        return SearchScorerEvaluator()
     if isinstance(spec, dict):
         path = spec.get("learned") or (
             spec.get("weights") if spec.get("type") == "learned" else None)
         if path:
             from .learned_value import LearnedEvaluator
             return LearnedEvaluator.from_path(path)
+        if "searchscorer" in spec:
+            sw = spec.get("searchscorer")
+            return SearchScorerEvaluator(weights=sw if isinstance(sw, dict) else None)
     raise ValueError(f"unknown evaluator spec: {spec!r}")

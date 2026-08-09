@@ -24,7 +24,7 @@ import time
 
 from .base import BaseAgent
 from .cards import shared_index
-from .evaluator import HeuristicEvaluator, make_evaluator
+from .evaluator import HeuristicEvaluator, SearchScorerEvaluator, make_evaluator
 from .greedy_agent import GreedyAgent
 from .observation import View
 from .planner import MctsPlanner, PlannerConfig
@@ -44,6 +44,22 @@ class MctsAgent(BaseAgent):
         eval_weights = config_overrides.pop("eval_weights", None)
         if eval_weights and evaluator is None:
             evaluator = HeuristicEvaluator(weights=eval_weights)
+        # SOT-2559: `leaf_scorer="searchscorer"` swaps the champion heuristic
+        # leaf for the SearchScorer-style static scorer (opt-in; champion
+        # FABLE_CONFIG never sets it => byte-identical). eval_weights (e.g. the
+        # deck-preservation gradient) still feed the scorer's base terms, so the
+        # ONLY delta vs champion is the additive ss_* positional terms.
+        leaf_scorer = config_overrides.pop("leaf_scorer", None)
+        # Build the scorer when no explicit evaluator was injected, or when the
+        # only evaluator so far is the plain eval_weights HeuristicEvaluator
+        # (which the scorer supersedes, inheriting the same base weights).
+        _plain_heuristic = (isinstance(evaluator, HeuristicEvaluator)
+                            and not isinstance(evaluator, SearchScorerEvaluator))
+        if leaf_scorer and (evaluator is None or _plain_heuristic):
+            if leaf_scorer in ("searchscorer", True):
+                evaluator = SearchScorerEvaluator(weights=eval_weights)
+            else:
+                evaluator = make_evaluator(leaf_scorer)
         # SOT-1837: `value_net=<weights.json>` swaps in the learned leaf
         # evaluator (opt-in; champion FABLE_CONFIG never sets it). It takes
         # precedence over eval_weights — the value net owns leaf scoring.
