@@ -526,23 +526,31 @@ def run_diagnostic(seeds: Optional[List[int]] = None, n: int = 16,
     if cell_runner is None or rng_factory is None or deck_loader is None:
         _prepare_runtime()
     from eval.elo_gauntlet import build_field  # pure: list of dicts, engine-free
-    # Restrict the frozen co-adapted field to the anchors that have a leak-free
-    # holdout TWIN (identical agent / budget-multiplier / anchor — only the deck
-    # differs). Solving R*_frozen and R*_holdout over the SAME anchor bracket is
-    # what makes the gap a clean PAIRED measurement whose sole moving axis is the
-    # opponent's deck (mirror champ deck vs foreign held-out deck). build_field
-    # additionally carries floor anchors random@1000 / rule@1230 that have NO
-    # holdout twin; keeping them would solve the frozen arm over a wider bracket
-    # than the holdout arm (a field-composition confound on R*), so they are
-    # dropped from the paired gap. attribute() already pairs strictly by anchor.
+    # The gap is a PAIRED measurement solved over the SET OF ANCHORS PRESENT IN
+    # BOTH arms, so its sole moving axis stays the opponent's deck (mirror champ
+    # deck vs foreign held-out deck). Two asymmetries are dropped to that shared
+    # bracket:
+    #   * build_field carries floor anchors random@1000 / rule@1230 with NO
+    #     holdout twin (dropped from the frozen arm — the original SOT-2558 case);
+    #   * SOT-2575 re-anchored the holdout pool with a NEW anti-ex/single-prize
+    #     cell (Crustle @1520) that has no frozen mirror twin, so it is dropped
+    #     from the *holdout* arm of the paired gap (symmetric to the floor drop).
+    # Keeping either unpaired anchor would solve one arm over a wider bracket than
+    # the other — a field-composition confound on R*. The FULL re-anchored pool is
+    # still what assert_disjoint gates above and what the primary cv_holdout KPI
+    # path measures; only this paired diagnostic restricts to the shared anchors.
+    # attribute() already pairs strictly by anchor.
+    frozen_all = build_field(budget, include_elite=True)
+    frozen_anchors = {c["anchor"] for c in frozen_all}
     holdout_anchors = {c["anchor"] for c in holdout_pool}
-    frozen_field = [c for c in build_field(budget, include_elite=True)
-                    if c["anchor"] in holdout_anchors]
+    paired_anchors = frozen_anchors & holdout_anchors
+    frozen_field = [c for c in frozen_all if c["anchor"] in paired_anchors]
+    holdout_paired = [c for c in holdout_pool if c["anchor"] in paired_anchors]
 
     frozen = run_field(frozen_field, seeds, n, budget, champion_config,
                        "frozen_elo_gauntlet", cell_runner=cell_runner,
                        rng_factory=rng_factory, deck_loader=deck_loader)
-    holdout = run_field(holdout_pool, seeds, n, budget, champion_config,
+    holdout = run_field(holdout_paired, seeds, n, budget, champion_config,
                         "leak_free_holdout", cell_runner=cell_runner,
                         rng_factory=rng_factory, deck_loader=deck_loader)
     return build_report(frozen, holdout, seeds, n, budget, disjointness,

@@ -73,6 +73,22 @@ CHAMPION_ENTRY = "main.py"          # champion submission entry (byte-identical)
 DEFAULT_BUDGET = 0.12               # per-move time budget (matches gauntlet verify runs)
 DEFAULT_K = 32.0                    # ELO K-factor (same as elo_gauntlet.DEFAULT_K)
 
+# The champion's SHIPPED per-move budget (main.FABLE_CONFIG["time_budget_s"]).
+# On the REAL Kaggle ladder every agent — including the champion — searches at
+# this full budget; the CV runs the champion-under-test at a *reduced* ``budget``
+# for speed. SOT-2575: the searching held-out opponents are re-anchored so their
+# budget multipliers map onto (and past) this real-ladder full budget, i.e. the
+# throttled CV champion faces adversaries that search at real-ladder depth. This
+# is what shrinks the absolute-R* over-estimate the SOT-2557 pool carried (its
+# opponents were weaker than the real ladder, inflating the champion's win-rate).
+REAL_LADDER_BUDGET = 0.8
+
+# SOT-2575 real-ladder ramp for the searching held-out opponents
+# (near_peer, peer, strong, elite), replacing the SOT-2557 ramp
+# (0.5/1.0/2.5/6.0x). At the recorded CV budget (0.08s) the elite multiplier
+# reaches REAL_LADDER_BUDGET (10 * 0.08 = 0.8s = champion full budget).
+_REAL_LADDER_MULTS = (3.0, 5.0, 7.5, 10.0)
+
 # Statistical discipline (Orbit Wars lesson): a 1-cell measurement needs a
 # minimum sample, and an *improvement* claim must clear z>4 — z>2 is a false
 # positive at these noise levels.
@@ -98,15 +114,38 @@ _EXTRA_TAINTED_DECKS = {"14_mega_lucario_ex.csv", "26_stw_champion.csv"}
 # ---------------------------------------------------------------------------
 def build_holdout_pool(budget: float = DEFAULT_BUDGET,
                        champion_config: Optional[dict] = None) -> List[dict]:
-    """The leak-free held-out opponent pool.
+    """The leak-free held-out opponent pool, RE-ANCHORED to real-ladder strength
+    (SOT-2575).
 
     Each cell pits the shipped champion (mcts + FABLE_CONFIG + deck.csv) against
     an opponent on a FOREIGN archetype deck the champion's parameters were never
     tuned against, spanning a weak->elite anchor spread so :func:`solve_rating`
-    has a bracket. The ``mcts`` opponents use a budget-perturbed search config
-    (NOT the co-tuned same-budget mirror the gauntlet uses), and every deck is
-    drawn from ``decks/candidates`` NOT exercised by the tuning harnesses
-    (see :func:`train_provenance`).
+    has a bracket. Every deck is drawn from ``decks/candidates`` NOT exercised by
+    the tuning harnesses (see :func:`train_provenance`).
+
+    RE-ANCHORING (SOT-2575) — two levers, both leak-preserving:
+
+    1. **Stronger searching opponents.** The ``mcts`` opponents' budget
+       multipliers are raised from the SOT-2557 ramp (0.5/1.0/2.5/6.0x) to a
+       real-ladder ramp (:data:`_REAL_LADDER_MULTS` = 3/5/7.5/10x). At the
+       recorded CV budget (0.08s) the elite cell reaches ``10 * 0.08 = 0.8`` =
+       :data:`REAL_LADDER_BUDGET` (the champion's shipped full budget), so the
+       throttled CV champion is measured against adversaries that search at
+       real-ladder depth instead of the old weak fractional-budget field. This
+       directly shrinks the absolute-R* over-estimate the SOT-2557 pool carried.
+    2. **anti-ex / single-prize meta.** The dominant real-ladder archetype
+       (``16_crustle_mysterious_rock_inn.csv`` — a Crustle "Mysterious Rock Inn"
+       single-prize / anti-ex list surfaced by the ``wmh/ptcg-abc`` &
+       ``TomBombadyl/kaggle_pokemon`` field survey) is added as a NEW searching
+       held-out cell. It is provably disjoint from the tuning surface
+       (:func:`train_provenance`: absent from ``opponent_pool.POOL``, the
+       mirror-only ``elo_gauntlet.build_field``, the champion ``deck.csv`` and
+       the SOT-2402 ``14_mega_lucario_ex`` candidate), so ``assert_disjoint``
+       still passes.
+
+    The weak/mid non-searching cells (greedy / tactical-greedy) are kept as the
+    low bracket so :func:`solve_rating` stays well-conditioned (cells the
+    champion still wins vs. the strengthened cells it now loses).
 
     ``champion_config`` is only used to derive the searching opponents' configs;
     it is COPIED, never mutated. Passing ``None`` resolves ``FABLE_CONFIG``
@@ -120,6 +159,7 @@ def build_holdout_pool(budget: float = DEFAULT_BUDGET,
     def mcts_at(mult: float) -> dict:
         return {**base, "time_budget_s": round(budget * mult, 4)}
 
+    (m_near, m_peer, m_strong, m_elite) = _REAL_LADDER_MULTS
     return [
         {"id": "hold_hydrapple_greedy", "tier": "weak", "agent": "greedy",
          "deck": f"{CANDIDATES}/06_hydrapple.csv", "opp_config": None,
@@ -129,20 +169,27 @@ def build_holdout_pool(budget: float = DEFAULT_BUDGET,
          "anchor": 1380.0, "note": "take-tactics greedy on held-out slowking"},
         {"id": "hold_typhlosion_mcts_low", "tier": "near_peer", "agent": "mcts",
          "deck": f"{CANDIDATES}/19_ethan_s_typhlosion.csv",
-         "opp_config": mcts_at(0.5), "anchor": 1470.0,
-         "note": "weakened mcts on held-out ethan's typhlosion"},
+         "opp_config": mcts_at(m_near), "anchor": 1470.0,
+         "note": f"real-ladder mcts @{m_near}x on held-out ethan's typhlosion"},
+        {"id": "hold_crustle_antiex_mcts", "tier": "anti_ex", "agent": "mcts",
+         "deck": f"{CANDIDATES}/16_crustle_mysterious_rock_inn.csv",
+         "opp_config": mcts_at(m_peer), "anchor": 1520.0,
+         "note": "anti-ex / single-prize meta: searching mcts on held-out "
+                 "Crustle Mysterious Rock Inn (dominant real-ladder archetype)"},
         {"id": "hold_mewtwo_mcts_peer", "tier": "peer", "agent": "mcts",
          "deck": f"{CANDIDATES}/17_rocket_s_mewtwo_ex.csv",
-         "opp_config": mcts_at(1.0), "anchor": 1560.0,
-         "note": "peer-budget mcts on held-out rocket's mewtwo ex"},
+         "opp_config": mcts_at(m_peer), "anchor": 1560.0,
+         "note": f"real-ladder peer mcts @{m_peer}x on held-out rocket's mewtwo ex"},
         {"id": "hold_slowking_naic_mcts_high", "tier": "strong", "agent": "mcts",
          "deck": f"{CANDIDATES}/23_slowking_naic_4th.csv",
-         "opp_config": mcts_at(2.5), "anchor": 1660.0,
-         "note": "deeper mcts on held-out slowking NAIC 4th (tournament list)"},
+         "opp_config": mcts_at(m_strong), "anchor": 1660.0,
+         "note": f"real-ladder strong mcts @{m_strong}x on held-out slowking "
+                 "NAIC 4th (tournament list)"},
         {"id": "hold_zoroark_naic_mcts_elite", "tier": "elite", "agent": "mcts",
          "deck": f"{CANDIDATES}/24_n_s_zoroark_ex_naic_10th.csv",
-         "opp_config": mcts_at(6.0), "anchor": 1760.0,
-         "note": "elite mcts on held-out N's Zoroark ex NAIC 10th (external-class)"},
+         "opp_config": mcts_at(m_elite), "anchor": 1760.0,
+         "note": f"real-ladder elite mcts @{m_elite}x on held-out N's Zoroark ex "
+                 "NAIC 10th (@0.08s CV budget = 0.8s champion full budget)"},
     ]
 
 
