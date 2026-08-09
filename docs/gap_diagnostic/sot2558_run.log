@@ -1,0 +1,20 @@
+wrote gap report -> docs/gap_diagnostic/sot2558_gap.json
+========================================================================
+GENERALIZATION-GAP DIAGNOSTIC (SOT-2558)  seeds=[9100000, 9100001, 9100002] n/cell=8 budget=0.08s
+  leak_free=True (opp=[] deck=[] seed=[])
+  R*_frozen  = 1559.5  95%CI=[1520.3, 1598.7]  per-seed=[1559.3, 1594.2, 1524.9]
+  R*_holdout = 1955.6  95%CI=[1888.6, 2022.5]  per-seed=[2023.0, 1931.1, 1912.6]
+  GAP (frozen-holdout) = -396.1  per-seed=[-463.7, -336.9, -387.6]  z=-10.01 (thr 4.0)  same_sign=True  SIGNIFICANT=True
+  faults: frozen=0 holdout=0  min_cell_decided: frozen=24 holdout=22  GATE_PASS=True
+  --- per-tier deck-isolation (anchor-matched; only deck differs) ---
+    weak       anchor=1330 greedy          wr frozen=0.500 holdout=0.917 Δ=0.417
+    mid        anchor=1380 tactical-greedy wr frozen=0.625 holdout=0.773 Δ=0.148
+    near_peer  anchor=1470 mcts            wr frozen=0.542 holdout=1.000 Δ=0.458
+    peer       anchor=1560 mcts            wr frozen=0.625 holdout=0.875 Δ=0.250
+    strong     anchor=1660 mcts            wr frozen=0.542 holdout=0.917 Δ=0.375
+    elite      anchor=1760 mcts            wr frozen=0.417 holdout=0.917 Δ=0.500
+  loss-tag count Δ (holdout-frozen): {'board_wipe': -47, 'prize_race_lost': -5}
+  dominant loss-tag: None -> layer=None
+  upset board_wipe net  frozen=-670.4 holdout=-405.3
+  VERDICT: 飽和は真 (saturation_is_true)  focus_layer=None  worst_tier=mid
+========================================================================
