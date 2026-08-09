@@ -481,6 +481,115 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
 
 
 # ---------------------------------------------------------------------------
+# A/B on the leak-free CV (SOT-2559): isolated champion-under-test leaf swap
+# ---------------------------------------------------------------------------
+def run_ab(base_config: dict, cand_config: dict,
+           seeds: Optional[List[int]] = None, n_per_cell: int = 16,
+           budget: float = DEFAULT_BUDGET,
+           bench_fn: Optional[Callable] = None,
+           recorded_at: Optional[str] = None) -> dict:
+    """Isolated A/B of two champion-under-test configs on the SAME leak-free
+    holdout, judged on performance-rating R*.
+
+    The opponent pool is built ONCE from ``base_config`` and shared by both
+    arms, so the ONLY thing that varies between arms is the champion-under-test
+    (agent A) config — e.g. ``cand_config`` adds ``leaf_scorer="searchscorer"``.
+    This mirrors ``elo_gauntlet``'s ``--champion-overrides`` isolation, but on
+    the held-out (leak-free) field instead of the co-adapted gauntlet.
+
+    Both arms run over the SAME seeds so per-seed R* are PAIRED; the promotion
+    gate (relative_rating contract) requires **non-degradation AND a forward
+    gain that is significant (z>Z_IMPROVEMENT) AND same-direction across every
+    seed** — "維持 (frozen-field non-inferiority) だけ" never promotes.
+    """
+    if seeds is None:
+        seeds = holdout_seeds(3)
+    seeds = list(seeds)
+    budgeted_base = {**base_config, "time_budget_s": budget}
+    budgeted_cand = {**cand_config, "time_budget_s": budget}
+    # Shared, fixed opponent pool derived from the BASE champion config.
+    pool = build_holdout_pool(budget, champion_config=budgeted_base)
+
+    base = run_cv(seeds=seeds, n_per_cell=n_per_cell, budget=budget,
+                  bench_fn=bench_fn, pool=pool,
+                  champion_config=budgeted_base, recorded_at=recorded_at)
+    cand = run_cv(seeds=seeds, n_per_cell=n_per_cell, budget=budget,
+                  bench_fn=bench_fn, pool=pool,
+                  champion_config=budgeted_cand, recorded_at=recorded_at)
+    return build_ab_summary(base, cand, seeds, recorded_at=recorded_at)
+
+
+def build_ab_summary(base: dict, cand: dict, seeds: List[int],
+                     recorded_at: Optional[str] = None) -> dict:
+    """Assemble the paired A/B verdict from two CV summaries (base vs cand).
+
+    Verdict PROMOTE requires (relative_rating contract):
+      * both arms clean (faults==0 AND per-cell min-N met);
+      * mean R* non-degraded (cand >= base);
+      * a significant forward gain (improvement z > Z_IMPROVEMENT); and
+      * every paired per-seed gain strictly positive (same direction).
+    A single seed cannot yield an improvement z (no SEM) => never PROMOTE at
+    screen; screen only decides whether it is worth a confirm run.
+    """
+    b_r, c_r = base["rating"], cand["rating"]
+    b_rs, c_rs = base["per_seed_rstar"], cand["per_seed_rstar"]
+    per_seed_gain = [c - b for c, b in zip(c_rs, b_rs)]
+    mean_gain = (c_r["mean"] - b_r["mean"]) if (
+        c_r["mean"] is not None and b_r["mean"] is not None) else None
+    z = None
+    if (c_r.get("sem") is not None and b_r.get("sem") is not None):
+        z = improvement_z(c_r["mean"], b_r["mean"], c_r["sem"], b_r["sem"])
+    clean = base["gate"]["pass"] and cand["gate"]["pass"]
+    all_up = bool(per_seed_gain) and all(g > 0 for g in per_seed_gain)
+    non_degraded = mean_gain is not None and mean_gain >= 0.0
+    z_ok = z is not None and z > Z_IMPROVEMENT
+    promote = bool(clean and non_degraded and z_ok and all_up)
+    return {
+        "harness": "leak_free_cv_ab",
+        "issue": "SOT-2559",
+        "recordedAt": recorded_at,
+        "seeds": list(seeds),
+        "base_rstar": {"mean": b_r["mean"], "ci95": b_r["ci95"],
+                       "sem": b_r.get("sem"), "per_seed": list(b_rs)},
+        "cand_rstar": {"mean": c_r["mean"], "ci95": c_r["ci95"],
+                       "sem": c_r.get("sem"), "per_seed": list(c_rs)},
+        "per_seed_gain": per_seed_gain,
+        "mean_gain": mean_gain,
+        "improvement_z": z,
+        "z_threshold": Z_IMPROVEMENT,
+        "base_faults": base["faults_total"],
+        "cand_faults": cand["faults_total"],
+        "gate": {
+            "both_arms_clean": clean,
+            "non_degraded": non_degraded,
+            "improvement_z_ok": z_ok,
+            "all_seeds_up": all_up,
+        },
+        "verdict": "PROMOTE" if promote else "NON-PROMOTE",
+        "base": base,
+        "cand": cand,
+    }
+
+
+def _print_ab(s: dict) -> None:
+    print("=" * 68)
+    print(f"LEAK-FREE CV A/B ({s['issue']})  seeds={s['seeds']}")
+    b, c = s["base_rstar"], s["cand_rstar"]
+    print(f"  BASE R*={b['mean']:.1f}  per-seed={[round(x,1) for x in b['per_seed']]}"
+          f"  faults={s['base_faults']}")
+    print(f"  CAND R*={c['mean']:.1f}  per-seed={[round(x,1) for x in c['per_seed']]}"
+          f"  faults={s['cand_faults']}")
+    zt = f"{s['improvement_z']:.2f}" if s["improvement_z"] is not None else "n/a(<2 seeds)"
+    print(f"  mean_gain={s['mean_gain']:+.1f}  improvement_z={zt} (>{s['z_threshold']})"
+          f"  per_seed_gain={[round(g,1) for g in s['per_seed_gain']]}")
+    g = s["gate"]
+    print(f"  gate: clean={g['both_arms_clean']} non_degraded={g['non_degraded']} "
+          f"z_ok={g['improvement_z_ok']} all_seeds_up={g['all_seeds_up']}")
+    print(f"  VERDICT: {s['verdict']}")
+    print("=" * 68)
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 def _now_iso() -> str:
@@ -507,6 +616,30 @@ def cmd_summary(args) -> int:
     for path in args.paths:
         with open(path) as f:
             _print_summary(json.load(f))
+    return 0
+
+
+def cmd_ab(args) -> int:
+    """A/B the champion (base) vs a leaf-swapped candidate on the holdout CV."""
+    _prepare_runtime()
+    from main import FABLE_CONFIG
+    seeds = ([int(s) for s in args.seeds.split(",")] if args.seeds
+             else holdout_seeds(args.k_seeds))
+    base_config = dict(FABLE_CONFIG)
+    cand_config = {**FABLE_CONFIG, "leaf_scorer": args.leaf}
+    if args.cand_overrides:
+        ov = json.loads(args.cand_overrides)
+        # ss_* weight tweaks ride on eval_weights (merged with the champion's).
+        base_ew = dict(FABLE_CONFIG.get("eval_weights") or {})
+        cand_config["eval_weights"] = {**base_ew, **ov}
+    summary = run_ab(base_config, cand_config, seeds=seeds, n_per_cell=args.n,
+                     budget=args.budget, recorded_at=_now_iso())
+    if args.out:
+        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+        with open(args.out, "w") as f:
+            json.dump(summary, f, indent=2)
+        print(f"wrote CV A/B summary -> {args.out}", flush=True)
+    _print_ab(summary)
     return 0
 
 
@@ -561,6 +694,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     ps = sub.add_parser("summary", help="print a recorded CV summary JSON")
     ps.add_argument("paths", nargs="+")
     ps.set_defaults(func=cmd_summary)
+
+    pa = sub.add_parser("ab", help="A/B champion vs a leaf-swapped candidate "
+                                   "on the leak-free holdout CV")
+    pa.add_argument("--n", type=int, default=16, help="matches per cell per seed")
+    pa.add_argument("--seeds", default=None,
+                    help="comma-separated holdout seeds (>= %d)" % HOLDOUT_SEED_BASE)
+    pa.add_argument("--k-seeds", type=int, default=3,
+                    help="number of holdout-band seeds when --seeds is omitted")
+    pa.add_argument("--budget", type=float, default=DEFAULT_BUDGET)
+    pa.add_argument("--leaf", default="searchscorer",
+                    help="candidate leaf_scorer spec (default: searchscorer)")
+    pa.add_argument("--cand-overrides", default=None,
+                    help="JSON ss_* weight overrides for the candidate leaf")
+    pa.add_argument("--out", default=None, help="write the A/B summary JSON here")
+    pa.set_defaults(func=cmd_ab)
 
     args = p.parse_args(argv)
     return args.func(args)
