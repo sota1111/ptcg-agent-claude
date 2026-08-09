@@ -1,0 +1,92 @@
+{
+  "harness": "leak_free_cv_ab_pooled",
+  "issue": "SOT-2577",
+  "note": "6-seed pooled re-estimate of the SearchScorer leaf on the SOT-2575 re-anchored leak-free holdout; ref SOT-2559 z=3.70",
+  "component_runs": {
+    "screen": {
+      "seeds": [
+        9100010,
+        9100011,
+        9100012
+      ],
+      "improvement_z": -0.8191775096958143,
+      "mean_gain": -18.076353706419468,
+      "verdict": "NON-PROMOTE"
+    },
+    "confirm": {
+      "seeds": [
+        9100013,
+        9100014,
+        9100015
+      ],
+      "improvement_z": 0.18173003283886555,
+      "mean_gain": 5.083230013648745,
+      "verdict": "NON-PROMOTE"
+    }
+  },
+  "seeds": [
+    9100010,
+    9100011,
+    9100012,
+    9100013,
+    9100014,
+    9100015
+  ],
+  "n_seeds": 6,
+  "base_deck": "deck.csv",
+  "cand_deck": "deck.csv",
+  "joint_leaf_deck": false,
+  "base_rstar": {
+    "mean": 1801.359315464894,
+    "ci95": [
+      1783.0980540562591,
+      1819.620576873529
+    ],
+    "sem": 9.317141311104361,
+    "per_seed": [
+      1810.4871147312224,
+      1788.9266283251345,
+      1817.9834018461406,
+      1782.0179191417992,
+      1775.23450916633,
+      1833.506319578737
+    ]
+  },
+  "cand_rstar": {
+    "mean": 1794.8627536185086,
+    "ci95": [
+      1768.4800057846946,
+      1821.2455014523225
+    ],
+    "sem": 13.46083297546163,
+    "per_seed": [
+      1817.9834018461406,
+      1749.2161429487169,
+      1795.9685389883816,
+      1762.015003617853,
+      1833.506319578737,
+      1810.4871147312224
+    ]
+  },
+  "per_seed_gain": [
+    7.496287114918232,
+    -39.71048537641764,
+    -22.014862857759,
+    -20.002915523946285,
+    58.27181041240692,
+    -23.01920484751463
+  ],
+  "mean_gain": -6.496561846385475,
+  "improvement_z": -0.3968383458548572,
+  "z_threshold": 4.0,
+  "base_faults": 0,
+  "cand_faults": 0,
+  "gate": {
+    "both_arms_clean": true,
+    "non_degraded": false,
+    "improvement_z_ok": false,
+    "all_seeds_up": false
+  },
+  "ref_sot2559_z": 3.7,
+  "verdict": "NON-PROMOTE"
+}
