@@ -713,6 +713,11 @@ def cmd_ab(args) -> int:
         # ss_* weight tweaks ride on eval_weights (merged with the champion's).
         base_ew = dict(FABLE_CONFIG.get("eval_weights") or {})
         cand_config["eval_weights"] = {**base_ew, **ov}
+    if args.cand_config:
+        # Arbitrary planner-config keys for the CANDIDATE arm (e.g.
+        # {"policy_prior": true} for the SOT-2576 PUCT policy-prior lever). The
+        # base arm keeps the champion config, so the ONLY variable is these keys.
+        cand_config.update(json.loads(args.cand_config))
     summary = run_ab(base_config, cand_config, seeds=seeds, n_per_cell=args.n,
                      budget=args.budget, recorded_at=_now_iso(),
                      base_deck=args.base_deck, cand_deck=args.cand_deck)
@@ -791,6 +796,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                          "deck-only candidate)")
     pa.add_argument("--cand-overrides", default=None,
                     help="JSON ss_* weight overrides for the candidate leaf")
+    pa.add_argument("--cand-config", default=None,
+                    help="JSON planner-config keys for the CANDIDATE arm, e.g. "
+                         '\'{"policy_prior": true}\' for the SOT-2576 PUCT '
+                         "policy prior (pair with --leaf '' to keep the "
+                         "champion leaf)")
     pa.add_argument("--cand-deck", default=None,
                     help="champion-under-test deck for the CANDIDATE arm "
                          "(default: shipped deck.csv). Set to a portable "
