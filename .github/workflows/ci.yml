@@ -26,6 +26,7 @@ jobs:
             tests.test_elo_gauntlet \
             tests.test_mcts \
             tests.test_policy_net \
+            tests.test_policy_prior \
             tests.test_rule_policy \
             tests.test_selfplay_shard \
             tests.test_submission \
