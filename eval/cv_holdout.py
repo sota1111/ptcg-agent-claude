@@ -340,7 +340,8 @@ def _pool_cells(records: List[dict]) -> List[dict]:
 
 def build_summary(pool: List[dict], seeds: List[int], records: List[dict],
                   per_seed_rstar: List[float], n_per_cell: int, budget: float,
-                  recorded_at: Optional[str] = None) -> dict:
+                  recorded_at: Optional[str] = None,
+                  champion_deck: str = CHAMPION_DECK) -> dict:
     """Assemble the CV summary: R* mean/CI across seeds, pooled per-cell
     win-rates + Wilson CIs, pooled overall win-rate, fault total, and the
     statistical-discipline gate (faults == 0 AND every pooled cell reaches
@@ -362,7 +363,7 @@ def build_summary(pool: List[dict], seeds: List[int], records: List[dict],
         "n_per_cell": n_per_cell,
         "budget_s": budget,
         "champion_entry": CHAMPION_ENTRY,
-        "champion_deck": CHAMPION_DECK,
+        "champion_deck": champion_deck,
         "disjointness": disjointness_report(pool, seeds, budget),
         "rating": rating,
         "per_seed_rstar": list(per_seed_rstar),
@@ -431,7 +432,8 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
            bench_fn: Optional[Callable] = None,
            pool: Optional[List[dict]] = None,
            champion_config: Optional[dict] = None,
-           recorded_at: Optional[str] = None) -> dict:
+           recorded_at: Optional[str] = None,
+           champion_deck: Optional[str] = None) -> dict:
     """Run the leak-free CV over the held-out pool and return the summary.
 
     * ``bench_fn`` — the match runner; defaults to ``eval.bench.run_bench``
@@ -440,6 +442,12 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
     * ``champion_config`` — the champion's search config; defaults to a COPY of
       ``FABLE_CONFIG`` (with ``budget`` applied). Never mutated, so the shipped
       submission path stays byte-identical (diagnostic-only).
+    * ``champion_deck`` — the deck the champion-under-test plays; defaults to the
+      shipped ``deck.csv``. A candidate deck (e.g. a portable external archetype)
+      may be passed to evaluate a JOINT leaf+deck candidate (SOT-2542) — the
+      opponent pool is UNAFFECTED (its foreign held-out decks are separate), so
+      the leak-free guarantee is preserved. Diagnostic-only; ``deck.csv`` on disk
+      is never modified.
 
     Raises ``ValueError`` (via :func:`assert_disjoint`) before spending any
     compute if the pool/seeds leak into the tuning surface.
@@ -447,6 +455,8 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
     if seeds is None:
         seeds = holdout_seeds(3)
     seeds = list(seeds)
+    if champion_deck is None:
+        champion_deck = CHAMPION_DECK
 
     if champion_config is None:
         from main import FABLE_CONFIG
@@ -469,7 +479,7 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
         seed_records: List[dict] = []
         for cell in pool:
             rep = bench_fn(
-                "mcts", cell["agent"], n_per_cell, seed, CHAMPION_DECK,
+                "mcts", cell["agent"], n_per_cell, seed, champion_deck,
                 config_a=champion_config, config_b=cell.get("opp_config"),
                 deck_b_path=cell["deck"])
             seed_records.append(cell_record(cell, rep, budget))
@@ -477,7 +487,8 @@ def run_cv(seeds: Optional[List[int]] = None, n_per_cell: int = 16,
         all_records.extend(seed_records)
 
     return build_summary(pool, seeds, all_records, per_seed_rstar,
-                         n_per_cell, budget, recorded_at=recorded_at)
+                         n_per_cell, budget, recorded_at=recorded_at,
+                         champion_deck=champion_deck)
 
 
 # ---------------------------------------------------------------------------
@@ -487,7 +498,9 @@ def run_ab(base_config: dict, cand_config: dict,
            seeds: Optional[List[int]] = None, n_per_cell: int = 16,
            budget: float = DEFAULT_BUDGET,
            bench_fn: Optional[Callable] = None,
-           recorded_at: Optional[str] = None) -> dict:
+           recorded_at: Optional[str] = None,
+           base_deck: Optional[str] = None,
+           cand_deck: Optional[str] = None) -> dict:
     """Isolated A/B of two champion-under-test configs on the SAME leak-free
     holdout, judged on performance-rating R*.
 
@@ -496,6 +509,15 @@ def run_ab(base_config: dict, cand_config: dict,
     (agent A) config — e.g. ``cand_config`` adds ``leaf_scorer="searchscorer"``.
     This mirrors ``elo_gauntlet``'s ``--champion-overrides`` isolation, but on
     the held-out (leak-free) field instead of the co-adapted gauntlet.
+
+    ``base_deck`` / ``cand_deck`` (default ``deck.csv`` for both) let the
+    candidate arm ALSO swap the champion-under-test deck — a JOINT leaf+deck
+    candidate (SOT-2542). The 2×2 evidence motivating this: bare deck swap alone
+    collapsed (SOT-2402, -168 R*) and the bare SearchScorer leaf alone gained
+    +110 R* but z<4 (SOT-2559); the external top-solution's edge is attributed to
+    "SearchScorer + deck jointly", so the joint cell is the untested corner.
+    Only the champion-under-test deck changes — the held-out opponent pool is
+    identical across arms, so the leak-free guarantee holds.
 
     Both arms run over the SAME seeds so per-seed R* are PAIRED; the promotion
     gate (relative_rating contract) requires **non-degradation AND a forward
@@ -512,10 +534,12 @@ def run_ab(base_config: dict, cand_config: dict,
 
     base = run_cv(seeds=seeds, n_per_cell=n_per_cell, budget=budget,
                   bench_fn=bench_fn, pool=pool,
-                  champion_config=budgeted_base, recorded_at=recorded_at)
+                  champion_config=budgeted_base, recorded_at=recorded_at,
+                  champion_deck=base_deck)
     cand = run_cv(seeds=seeds, n_per_cell=n_per_cell, budget=budget,
                   bench_fn=bench_fn, pool=pool,
-                  champion_config=budgeted_cand, recorded_at=recorded_at)
+                  champion_config=budgeted_cand, recorded_at=recorded_at,
+                  champion_deck=cand_deck)
     return build_ab_summary(base, cand, seeds, recorded_at=recorded_at)
 
 
@@ -544,11 +568,17 @@ def build_ab_summary(base: dict, cand: dict, seeds: List[int],
     non_degraded = mean_gain is not None and mean_gain >= 0.0
     z_ok = z is not None and z > Z_IMPROVEMENT
     promote = bool(clean and non_degraded and z_ok and all_up)
+    base_deck = base.get("champion_deck", CHAMPION_DECK)
+    cand_deck = cand.get("champion_deck", CHAMPION_DECK)
+    joint = cand_deck != base_deck
     return {
         "harness": "leak_free_cv_ab",
-        "issue": "SOT-2559",
+        "issue": "SOT-2542" if joint else "SOT-2559",
         "recordedAt": recorded_at,
         "seeds": list(seeds),
+        "base_deck": base_deck,
+        "cand_deck": cand_deck,
+        "joint_leaf_deck": joint,
         "base_rstar": {"mean": b_r["mean"], "ci95": b_r["ci95"],
                        "sem": b_r.get("sem"), "per_seed": list(b_rs)},
         "cand_rstar": {"mean": c_r["mean"], "ci95": c_r["ci95"],
@@ -574,6 +604,9 @@ def build_ab_summary(base: dict, cand: dict, seeds: List[int],
 def _print_ab(s: dict) -> None:
     print("=" * 68)
     print(f"LEAK-FREE CV A/B ({s['issue']})  seeds={s['seeds']}")
+    if s.get("joint_leaf_deck"):
+        print(f"  JOINT leaf+deck: base_deck={s['base_deck']} "
+              f"cand_deck={s['cand_deck']}")
     b, c = s["base_rstar"], s["cand_rstar"]
     print(f"  BASE R*={b['mean']:.1f}  per-seed={[round(x,1) for x in b['per_seed']]}"
           f"  faults={s['base_faults']}")
@@ -626,14 +659,16 @@ def cmd_ab(args) -> int:
     seeds = ([int(s) for s in args.seeds.split(",")] if args.seeds
              else holdout_seeds(args.k_seeds))
     base_config = dict(FABLE_CONFIG)
-    cand_config = {**FABLE_CONFIG, "leaf_scorer": args.leaf}
+    cand_config = {**FABLE_CONFIG, "leaf_scorer": args.leaf} if args.leaf \
+        else dict(FABLE_CONFIG)
     if args.cand_overrides:
         ov = json.loads(args.cand_overrides)
         # ss_* weight tweaks ride on eval_weights (merged with the champion's).
         base_ew = dict(FABLE_CONFIG.get("eval_weights") or {})
         cand_config["eval_weights"] = {**base_ew, **ov}
     summary = run_ab(base_config, cand_config, seeds=seeds, n_per_cell=args.n,
-                     budget=args.budget, recorded_at=_now_iso())
+                     budget=args.budget, recorded_at=_now_iso(),
+                     base_deck=args.base_deck, cand_deck=args.cand_deck)
     if args.out:
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
         with open(args.out, "w") as f:
@@ -704,9 +739,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="number of holdout-band seeds when --seeds is omitted")
     pa.add_argument("--budget", type=float, default=DEFAULT_BUDGET)
     pa.add_argument("--leaf", default="searchscorer",
-                    help="candidate leaf_scorer spec (default: searchscorer)")
+                    help="candidate leaf_scorer spec (default: searchscorer; "
+                         "pass empty to keep the champion leaf, e.g. for a "
+                         "deck-only candidate)")
     pa.add_argument("--cand-overrides", default=None,
                     help="JSON ss_* weight overrides for the candidate leaf")
+    pa.add_argument("--cand-deck", default=None,
+                    help="champion-under-test deck for the CANDIDATE arm "
+                         "(default: shipped deck.csv). Set to a portable "
+                         "external archetype for a JOINT leaf+deck A/B (SOT-2542)")
+    pa.add_argument("--base-deck", default=None,
+                    help="champion-under-test deck for the BASE arm "
+                         "(default: shipped deck.csv)")
     pa.add_argument("--out", default=None, help="write the A/B summary JSON here")
     pa.set_defaults(func=cmd_ab)
 

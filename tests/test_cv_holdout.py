@@ -240,5 +240,94 @@ class TestBuildSummaryShape(unittest.TestCase):
         self.assertEqual(anchors, sorted(anchors))
 
 
+def make_deckaware_bench(win_by_champ_deck):
+    """Fake run_bench whose champion (agent A) win count depends on the
+    champion-under-test deck (``deck_path``), so a JOINT leaf+deck A/B can be
+    exercised offline. ``win_by_champ_deck`` maps a champion deck basename to
+    ``(wins, losses)``. Records each call's ``deck_path`` (agent A deck)."""
+    def _bench(agent_a, agent_b, n, seed, deck_path, config_a=None,
+               config_b=None, deck_b_path=None):
+        wins, losses = win_by_champ_deck[deck_path.split("/")[-1]]
+        draws = n - wins - losses
+        rep = {
+            "agent_a": agent_a, "agent_b": agent_b, "n_matches": n,
+            "seed": seed, "wins_a": wins, "wins_b": losses, "draws": draws,
+            "unfinished": 0, "exceptions": 0, "rejects": 0,
+            "budget_violations_a": 0, "budget_violations_b": 0,
+            "planner_fallbacks_a": 0, "planner_fallbacks_b": 0,
+        }
+        _bench.calls.append((deck_path, deck_b_path, config_a))
+        return rep
+    _bench.calls = []
+    return _bench
+
+
+class TestChampionDeckThreading(unittest.TestCase):
+    """SOT-2542: the champion-under-test deck can be swapped for a JOINT
+    leaf+deck candidate without touching the held-out opponent pool."""
+
+    def setUp(self):
+        self.pool = cv.build_holdout_pool()
+        self.seeds = cv.holdout_seeds(2)
+
+    def test_run_cv_default_deck_is_shipped_deck(self):
+        bench = make_deckaware_bench({"deck.csv": (7, 5)})
+        s = cv.run_cv(seeds=self.seeds, n_per_cell=12, bench_fn=bench,
+                      pool=self.pool, champion_config={"time_budget_s": 0.12})
+        self.assertEqual(s["champion_deck"], "deck.csv")
+        # every match was played with the shipped deck as agent A's deck
+        self.assertTrue(all(c[0] == "deck.csv" for c in bench.calls))
+
+    def test_run_cv_threads_candidate_deck(self):
+        cand = "decks/candidates/14_mega_lucario_ex.csv"
+        bench = make_deckaware_bench({"14_mega_lucario_ex.csv": (8, 4)})
+        s = cv.run_cv(seeds=self.seeds, n_per_cell=12, bench_fn=bench,
+                      pool=self.pool, champion_config={"time_budget_s": 0.12},
+                      champion_deck=cand)
+        self.assertEqual(s["champion_deck"], cand)
+        self.assertTrue(all(c[0] == cand for c in bench.calls))
+        # opponent decks (held-out foreign) are untouched by the champion swap
+        opp = {c[1].split("/")[-1] for c in bench.calls}
+        self.assertNotIn("14_mega_lucario_ex.csv", opp)
+
+
+class TestJointLeafDeckAB(unittest.TestCase):
+    """SOT-2542: run_ab wires a JOINT leaf+deck candidate arm."""
+
+    def setUp(self):
+        self.seeds = cv.holdout_seeds(2)
+
+    def test_joint_flag_and_decks_recorded(self):
+        cand_deck = "decks/candidates/14_mega_lucario_ex.csv"
+        # cand arm (new deck) wins more than base arm (shipped deck)
+        bench = make_deckaware_bench({
+            "deck.csv": (6, 6),
+            "14_mega_lucario_ex.csv": (9, 3),
+        })
+        s = cv.run_ab({"time_budget_s": 0.12},
+                      {"time_budget_s": 0.12, "leaf_scorer": "searchscorer"},
+                      seeds=self.seeds, n_per_cell=12, bench_fn=bench,
+                      cand_deck=cand_deck)
+        self.assertTrue(s["joint_leaf_deck"])
+        self.assertEqual(s["issue"], "SOT-2542")
+        self.assertEqual(s["base_deck"], "deck.csv")
+        self.assertEqual(s["cand_deck"], cand_deck)
+        self.assertEqual(s["base"]["champion_deck"], "deck.csv")
+        self.assertEqual(s["cand"]["champion_deck"], cand_deck)
+        # the cand arm played the swapped deck; the base arm the shipped one
+        self.assertGreater(s["mean_gain"], 0.0)
+
+    def test_leaf_only_ab_is_not_joint(self):
+        # No deck swap => backward-compatible SOT-2559 leaf-only A/B tag.
+        bench = make_deckaware_bench({"deck.csv": (6, 6)})
+        s = cv.run_ab({"time_budget_s": 0.12},
+                      {"time_budget_s": 0.12, "leaf_scorer": "searchscorer"},
+                      seeds=self.seeds, n_per_cell=12, bench_fn=bench)
+        self.assertFalse(s["joint_leaf_deck"])
+        self.assertEqual(s["issue"], "SOT-2559")
+        self.assertEqual(s["base_deck"], "deck.csv")
+        self.assertEqual(s["cand_deck"], "deck.csv")
+
+
 if __name__ == "__main__":
     unittest.main()
