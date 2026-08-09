@@ -329,5 +329,65 @@ class TestJointLeafDeckAB(unittest.TestCase):
         self.assertEqual(s["cand_deck"], "deck.csv")
 
 
+class TestReanchoredPool(unittest.TestCase):
+    """SOT-2575: the held-out pool is re-anchored to real-ladder strength
+    (stronger searching opponents + anti-ex/single-prize meta) while remaining
+    provably leak-free."""
+
+    def setUp(self):
+        self.pool = cv.build_holdout_pool()
+
+    def test_reanchored_pool_still_leak_free(self):
+        # the whole re-anchored pool (incl. the new anti-ex cell) is disjoint
+        rep = cv.assert_disjoint(self.pool, cv.holdout_seeds(3))
+        self.assertTrue(rep["leak_free"])
+        self.assertEqual(rep["deck_overlap"], [])
+
+    def test_antiex_single_prize_cell_present(self):
+        antiex = [c for c in self.pool if c["tier"] == "anti_ex"]
+        self.assertEqual(len(antiex), 1, "exactly one anti-ex meta cell expected")
+        cell = antiex[0]
+        self.assertEqual(cell["deck"].split("/")[-1],
+                         "16_crustle_mysterious_rock_inn.csv")
+        self.assertEqual(cell["agent"], "mcts", "anti-ex meta must be a searcher")
+
+    def test_antiex_deck_disjoint_from_tuning_surface(self):
+        # the newly-added anti-ex deck must not leak into the tuning surface
+        prov = cv.train_provenance()
+        self.assertNotIn("16_crustle_mysterious_rock_inn.csv", prov["decks"])
+
+    def test_searching_opponents_reanchored_to_real_ladder(self):
+        # at the recorded CV budget (0.08s) the searching opponents are on the
+        # real-ladder ramp; the elite cell reaches the champion's full budget.
+        budget = 0.08
+        pool = cv.build_holdout_pool(budget=budget,
+                                     champion_config={"time_budget_s": budget})
+        by_id = {c["id"]: c for c in pool}
+        elite = by_id["hold_zoroark_naic_mcts_elite"]["opp_config"]
+        self.assertAlmostEqual(elite["time_budget_s"], cv.REAL_LADDER_BUDGET,
+                               places=6)
+        # multipliers strictly increase weak->elite and every searching cell is
+        # stronger than the old SOT-2557 ramp (0.5/1.0/2.5/6.0x).
+        near = by_id["hold_typhlosion_mcts_low"]["opp_config"]["time_budget_s"]
+        peer = by_id["hold_mewtwo_mcts_peer"]["opp_config"]["time_budget_s"]
+        strong = by_id["hold_slowking_naic_mcts_high"]["opp_config"]["time_budget_s"]
+        self.assertLess(near, peer)
+        self.assertLess(peer, strong)
+        self.assertLess(strong, elite["time_budget_s"])
+        self.assertGreater(near, 0.5 * budget)   # stronger than old 0.5x
+        self.assertGreater(elite["time_budget_s"], 6.0 * budget)  # > old 6.0x
+
+    def test_reanchored_pool_brackets_champion(self):
+        # keep a non-searching low bracket so solve_rating stays conditioned
+        tiers = {c["tier"] for c in self.pool}
+        self.assertIn("weak", tiers)
+        self.assertIn("mid", tiers)
+        self.assertIn("elite", tiers)
+        # anchors span a weak->elite bracket
+        anchors = sorted(c["anchor"] for c in self.pool)
+        self.assertLess(anchors[0], 1400.0)
+        self.assertGreater(anchors[-1], 1700.0)
+
+
 if __name__ == "__main__":
     unittest.main()
