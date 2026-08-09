@@ -1,0 +1,1405 @@
+{
+  "attribution": {
+    "dominant_layer": null,
+    "dominant_loss_tag": null,
+    "loss_tag_count_delta": {
+      "board_wipe": -47,
+      "prize_race_lost": -5
+    },
+    "loss_tag_share_delta": {
+      "board_wipe": 0.0757575757575758,
+      "prize_race_lost": -0.07575757575757576
+    },
+    "mean_matched_delta_winrate": 0.3579545454545454,
+    "per_tier_deck_isolation": [
+      {
+        "anchor": 1330.0,
+        "delta_winrate": 0.41666666666666663,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 11,
+          "prize_race_lost": 1
+        },
+        "frozen_winrate": 0.5,
+        "holdout_deck": "06_hydrapple.csv",
+        "holdout_loss_by_tag": {
+          "board_wipe": 2
+        },
+        "holdout_winrate": 0.9166666666666666,
+        "opp_agent": "greedy",
+        "tier": "weak"
+      },
+      {
+        "anchor": 1380.0,
+        "delta_winrate": 0.1477272727272727,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 9
+        },
+        "frozen_winrate": 0.625,
+        "holdout_deck": "09_slowking.csv",
+        "holdout_loss_by_tag": {
+          "board_wipe": 5
+        },
+        "holdout_winrate": 0.7727272727272727,
+        "opp_agent": "tactical-greedy",
+        "tier": "mid"
+      },
+      {
+        "anchor": 1470.0,
+        "delta_winrate": 0.45833333333333337,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 9,
+          "prize_race_lost": 2
+        },
+        "frozen_winrate": 0.5416666666666666,
+        "holdout_deck": "19_ethan_s_typhlosion.csv",
+        "holdout_loss_by_tag": {},
+        "holdout_winrate": 1.0,
+        "opp_agent": "mcts",
+        "tier": "near_peer"
+      },
+      {
+        "anchor": 1560.0,
+        "delta_winrate": 0.25,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 7,
+          "prize_race_lost": 2
+        },
+        "frozen_winrate": 0.625,
+        "holdout_deck": "17_rocket_s_mewtwo_ex.csv",
+        "holdout_loss_by_tag": {
+          "board_wipe": 3
+        },
+        "holdout_winrate": 0.875,
+        "opp_agent": "mcts",
+        "tier": "peer"
+      },
+      {
+        "anchor": 1660.0,
+        "delta_winrate": 0.375,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 11
+        },
+        "frozen_winrate": 0.5416666666666666,
+        "holdout_deck": "23_slowking_naic_4th.csv",
+        "holdout_loss_by_tag": {
+          "board_wipe": 2
+        },
+        "holdout_winrate": 0.9166666666666666,
+        "opp_agent": "mcts",
+        "tier": "strong"
+      },
+      {
+        "anchor": 1760.0,
+        "delta_winrate": 0.49999999999999994,
+        "frozen_deck": "deck.csv",
+        "frozen_loss_by_tag": {
+          "board_wipe": 14
+        },
+        "frozen_winrate": 0.4166666666666667,
+        "holdout_deck": "24_n_s_zoroark_ex_naic_10th.csv",
+        "holdout_loss_by_tag": {
+          "board_wipe": 2
+        },
+        "holdout_winrate": 0.9166666666666666,
+        "opp_agent": "mcts",
+        "tier": "elite"
+      }
+    ],
+    "upset_board_wipe": {
+      "frozen": {
+        "by_cause": {
+          "doomed_active_overcommit": 22,
+          "unpromotable": 7
+        },
+        "losses": 29,
+        "net": -670.3901187601111
+      },
+      "holdout": {
+        "by_cause": {
+          "doomed_active_overcommit": 6,
+          "unpromotable": 8
+        },
+        "losses": 14,
+        "net": -405.27162722280485
+      }
+    },
+    "worst_matched_tier": {
+      "anchor": 1380.0,
+      "delta_winrate": 0.1477272727272727,
+      "frozen_deck": "deck.csv",
+      "frozen_loss_by_tag": {
+        "board_wipe": 9
+      },
+      "frozen_winrate": 0.625,
+      "holdout_deck": "09_slowking.csv",
+      "holdout_loss_by_tag": {
+        "board_wipe": 5
+      },
+      "holdout_winrate": 0.7727272727272727,
+      "opp_agent": "tactical-greedy",
+      "tier": "mid"
+    }
+  },
+  "budget_s": 0.08,
+  "champion_deck": "deck.csv",
+  "champion_entry": "main.py",
+  "disjointness": {
+    "deck_overlap": [],
+    "leak_free": true,
+    "n_holdout_cells": 6,
+    "n_seeds": 3,
+    "opponent_overlap": [],
+    "seed_band_min": 9100000,
+    "seed_overlap": []
+  },
+  "frozen": {
+    "cells": [
+      {
+        "anchor": 1330.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 6,
+          "unpromotable": 5
+        },
+        "cell": "greedy",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 11,
+          "prize_race_lost": 1
+        },
+        "losses": 12,
+        "n": 24,
+        "opp_agent": "greedy",
+        "tier": "mid",
+        "wilson95": [
+          0.3142742581957335,
+          0.6857257418042665
+        ],
+        "winrate": 0.5,
+        "wins": 12
+      },
+      {
+        "anchor": 1380.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 8,
+          "unpromotable": 1
+        },
+        "cell": "tactical",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 9
+        },
+        "losses": 9,
+        "n": 24,
+        "opp_agent": "tactical-greedy",
+        "tier": "mid",
+        "wilson95": [
+          0.42709962442674276,
+          0.7884063244045122
+        ],
+        "winrate": 0.625,
+        "wins": 15
+      },
+      {
+        "anchor": 1470.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 8,
+          "unpromotable": 1
+        },
+        "cell": "mcts_low",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 9,
+          "prize_race_lost": 2
+        },
+        "losses": 11,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "near_peer",
+        "wilson95": [
+          0.3507486535891948,
+          0.72108666268789
+        ],
+        "winrate": 0.5416666666666666,
+        "wins": 13
+      },
+      {
+        "anchor": 1560.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 5,
+          "unpromotable": 2
+        },
+        "cell": "mcts_peer",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 7,
+          "prize_race_lost": 2
+        },
+        "losses": 9,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "peer",
+        "wilson95": [
+          0.42709962442674276,
+          0.7884063244045122
+        ],
+        "winrate": 0.625,
+        "wins": 15
+      },
+      {
+        "anchor": 1660.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 8,
+          "unpromotable": 3
+        },
+        "cell": "mcts_high",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 11
+        },
+        "losses": 11,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "strong",
+        "wilson95": [
+          0.3507486535891948,
+          0.72108666268789
+        ],
+        "winrate": 0.5416666666666666,
+        "wins": 13
+      },
+      {
+        "anchor": 1760.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 10,
+          "unpromotable": 4
+        },
+        "cell": "mcts_elite",
+        "decided": 24,
+        "deck": "deck.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 14
+        },
+        "losses": 14,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "elite",
+        "wilson95": [
+          0.24467602609811764,
+          0.6116533413477124
+        ],
+        "winrate": 0.4166666666666667,
+        "wins": 10
+      }
+    ],
+    "clean": true,
+    "faults_total": 0,
+    "field": "frozen_elo_gauntlet",
+    "loss_by_tag": {
+      "board_wipe": 61,
+      "prize_race_lost": 5
+    },
+    "min_cell_decided": 24,
+    "per_seed_rstar": [
+      1559.3306998722255,
+      1594.2018711008132,
+      1524.937596078962
+    ],
+    "pooled_winrate": {
+      "losses": 66,
+      "n_decided": 144,
+      "wilson95": [
+        0.4602598535051044,
+        0.6209081767329758
+      ],
+      "winrate": 0.5416666666666666,
+      "wins": 78
+    },
+    "rating": {
+      "ci95": [
+        1520.3005117834084,
+        1598.679599584592
+      ],
+      "mean": 1559.4900556840003,
+      "n_seeds": 3,
+      "sem": 19.995032668821484,
+      "std": 34.63241248139833
+    },
+    "records_by_seed": [
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 2
+          },
+          "cell": "greedy",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4,
+            "prize_race_lost": 1
+          },
+          "losses": 5,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "winrate": 0.375,
+          "wins": 3
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 3,
+            "unpromotable": 1
+          },
+          "cell": "tactical",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2
+          },
+          "cell": "mcts_low",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 2
+          },
+          "losses": 2,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "winrate": 0.75,
+          "wins": 6
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 1
+          },
+          "cell": "mcts_peer",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 3,
+            "prize_race_lost": 1
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 3
+          },
+          "cell": "mcts_high",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 3
+          },
+          "losses": 3,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "winrate": 0.625,
+          "wins": 5
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 2
+          },
+          "cell": "mcts_elite",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        }
+      ],
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 2
+          },
+          "cell": "greedy",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1
+          },
+          "cell": "tactical",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 4
+          },
+          "cell": "mcts_low",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1
+          },
+          "cell": "mcts_peer",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1,
+            "prize_race_lost": 1
+          },
+          "losses": 2,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "winrate": 0.75,
+          "wins": 6
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 2
+          },
+          "cell": "mcts_high",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 4,
+            "unpromotable": 1
+          },
+          "cell": "mcts_elite",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 5
+          },
+          "losses": 5,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "winrate": 0.375,
+          "wins": 3
+        }
+      ],
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 1
+          },
+          "cell": "greedy",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 3
+          },
+          "losses": 3,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "winrate": 0.625,
+          "wins": 5
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 4
+          },
+          "cell": "tactical",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 1
+          },
+          "cell": "mcts_low",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 3,
+            "prize_race_lost": 2
+          },
+          "losses": 5,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "winrate": 0.375,
+          "wins": 3
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 2,
+            "unpromotable": 1
+          },
+          "cell": "mcts_peer",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 3
+          },
+          "losses": 3,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "winrate": 0.625,
+          "wins": 5
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 3,
+            "unpromotable": 1
+          },
+          "cell": "mcts_high",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 4
+          },
+          "losses": 4,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "winrate": 0.5,
+          "wins": 4
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 4,
+            "unpromotable": 1
+          },
+          "cell": "mcts_elite",
+          "deck": "deck.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 5
+          },
+          "losses": 5,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "winrate": 0.375,
+          "wins": 3
+        }
+      ]
+    ]
+  },
+  "gap": {
+    "all_seeds_same_sign": true,
+    "gap_ci95": [
+      -468.3038274372819,
+      -323.85576902079555
+    ],
+    "gap_mean": -396.0797982290387,
+    "holdout_below_frozen": false,
+    "per_seed_gap": [
+      -463.71051389724016,
+      -336.90187707543373,
+      -387.62700371444225
+    ],
+    "significant": true,
+    "z": -10.007188317167335,
+    "z_threshold": 4.0
+  },
+  "gate": {
+    "faults_zero": true,
+    "frozen_clean": true,
+    "holdout_clean": true,
+    "leak_free": true,
+    "pass": true
+  },
+  "harness": "generalization_gap_diagnostic",
+  "holdout": {
+    "cells": [
+      {
+        "anchor": 1330.0,
+        "board_wipe_by_cause": {
+          "unpromotable": 2
+        },
+        "cell": "hold_hydrapple_greedy",
+        "decided": 24,
+        "deck": "06_hydrapple.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 2
+        },
+        "losses": 2,
+        "n": 24,
+        "opp_agent": "greedy",
+        "tier": "weak",
+        "wilson95": [
+          0.741511978067893,
+          0.9768411847029567
+        ],
+        "winrate": 0.9166666666666666,
+        "wins": 22
+      },
+      {
+        "anchor": 1380.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 2,
+          "unpromotable": 3
+        },
+        "cell": "hold_slowking_tactical",
+        "decided": 22,
+        "deck": "09_slowking.csv",
+        "draws": 2,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 5
+        },
+        "losses": 5,
+        "n": 24,
+        "opp_agent": "tactical-greedy",
+        "tier": "mid",
+        "wilson95": [
+          0.5656004682477829,
+          0.8987696001475147
+        ],
+        "winrate": 0.7727272727272727,
+        "wins": 17
+      },
+      {
+        "anchor": 1470.0,
+        "board_wipe_by_cause": {},
+        "cell": "hold_typhlosion_mcts_low",
+        "decided": 24,
+        "deck": "19_ethan_s_typhlosion.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {},
+        "losses": 0,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "near_peer",
+        "wilson95": [
+          0.8620237953250198,
+          1.0
+        ],
+        "winrate": 1.0,
+        "wins": 24
+      },
+      {
+        "anchor": 1560.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 2,
+          "unpromotable": 1
+        },
+        "cell": "hold_mewtwo_mcts_peer",
+        "decided": 24,
+        "deck": "17_rocket_s_mewtwo_ex.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 3
+        },
+        "losses": 3,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "peer",
+        "wilson95": [
+          0.6899611872949993,
+          0.9565566591987655
+        ],
+        "winrate": 0.875,
+        "wins": 21
+      },
+      {
+        "anchor": 1660.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 1,
+          "unpromotable": 1
+        },
+        "cell": "hold_slowking_naic_mcts_high",
+        "decided": 24,
+        "deck": "23_slowking_naic_4th.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 2
+        },
+        "losses": 2,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "strong",
+        "wilson95": [
+          0.741511978067893,
+          0.9768411847029567
+        ],
+        "winrate": 0.9166666666666666,
+        "wins": 22
+      },
+      {
+        "anchor": 1760.0,
+        "board_wipe_by_cause": {
+          "doomed_active_overcommit": 1,
+          "unpromotable": 1
+        },
+        "cell": "hold_zoroark_naic_mcts_elite",
+        "decided": 24,
+        "deck": "24_n_s_zoroark_ex_naic_10th.csv",
+        "draws": 0,
+        "faults": 0,
+        "loss_by_tag": {
+          "board_wipe": 2
+        },
+        "losses": 2,
+        "n": 24,
+        "opp_agent": "mcts",
+        "tier": "elite",
+        "wilson95": [
+          0.741511978067893,
+          0.9768411847029567
+        ],
+        "winrate": 0.9166666666666666,
+        "wins": 22
+      }
+    ],
+    "clean": true,
+    "faults_total": 0,
+    "field": "leak_free_holdout",
+    "loss_by_tag": {
+      "board_wipe": 14
+    },
+    "min_cell_decided": 22,
+    "per_seed_rstar": [
+      2023.0412137694657,
+      1931.1037481762469,
+      1912.5645997934043
+    ],
+    "pooled_winrate": {
+      "losses": 14,
+      "n_decided": 142,
+      "wilson95": [
+        0.8413110712425326,
+        0.9403596616329398
+      ],
+      "winrate": 0.9014084507042254,
+      "wins": 128
+    },
+    "rating": {
+      "ci95": [
+        1888.6222991158272,
+        2022.5174087102507
+      ],
+      "mean": 1955.569853913039,
+      "n_seeds": 3,
+      "sem": 34.1575433657381,
+      "std": 59.16260057119562
+    },
+    "records_by_seed": [
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_hydrapple_greedy",
+          "deck": "06_hydrapple.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "weak",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1,
+            "unpromotable": 1
+          },
+          "cell": "hold_slowking_tactical",
+          "deck": "09_slowking.csv",
+          "draws": 1,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 2
+          },
+          "losses": 2,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.35893445183261935,
+            0.9177810759959433
+          ],
+          "winrate": 0.7142857142857143,
+          "wins": 5
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_typhlosion_mcts_low",
+          "deck": "19_ethan_s_typhlosion.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_mewtwo_mcts_peer",
+          "deck": "17_rocket_s_mewtwo_ex.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {
+            "unpromotable": 1
+          },
+          "cell": "hold_slowking_naic_mcts_high",
+          "deck": "23_slowking_naic_4th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_zoroark_naic_mcts_elite",
+          "deck": "24_n_s_zoroark_ex_naic_10th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        }
+      ],
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {
+            "unpromotable": 1
+          },
+          "cell": "hold_hydrapple_greedy",
+          "deck": "06_hydrapple.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "weak",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1,
+            "unpromotable": 1
+          },
+          "cell": "hold_slowking_tactical",
+          "deck": "09_slowking.csv",
+          "draws": 1,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 2
+          },
+          "losses": 2,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.35893445183261935,
+            0.9177810759959433
+          ],
+          "winrate": 0.7142857142857143,
+          "wins": 5
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_typhlosion_mcts_low",
+          "deck": "19_ethan_s_typhlosion.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1
+          },
+          "cell": "hold_mewtwo_mcts_peer",
+          "deck": "17_rocket_s_mewtwo_ex.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_slowking_naic_mcts_high",
+          "deck": "23_slowking_naic_4th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {
+            "unpromotable": 1
+          },
+          "cell": "hold_zoroark_naic_mcts_elite",
+          "deck": "24_n_s_zoroark_ex_naic_10th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        }
+      ],
+      [
+        {
+          "anchor": 1330.0,
+          "board_wipe_by_cause": {
+            "unpromotable": 1
+          },
+          "cell": "hold_hydrapple_greedy",
+          "deck": "06_hydrapple.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "greedy",
+          "tier": "weak",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1380.0,
+          "board_wipe_by_cause": {
+            "unpromotable": 1
+          },
+          "cell": "hold_slowking_tactical",
+          "deck": "09_slowking.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "tactical-greedy",
+          "tier": "mid",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1470.0,
+          "board_wipe_by_cause": {},
+          "cell": "hold_typhlosion_mcts_low",
+          "deck": "19_ethan_s_typhlosion.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {},
+          "losses": 0,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "near_peer",
+          "wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "winrate": 1.0,
+          "wins": 8
+        },
+        {
+          "anchor": 1560.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1,
+            "unpromotable": 1
+          },
+          "cell": "hold_mewtwo_mcts_peer",
+          "deck": "17_rocket_s_mewtwo_ex.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 2
+          },
+          "losses": 2,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "peer",
+          "wilson95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "winrate": 0.75,
+          "wins": 6
+        },
+        {
+          "anchor": 1660.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1
+          },
+          "cell": "hold_slowking_naic_mcts_high",
+          "deck": "23_slowking_naic_4th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "strong",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        },
+        {
+          "anchor": 1760.0,
+          "board_wipe_by_cause": {
+            "doomed_active_overcommit": 1
+          },
+          "cell": "hold_zoroark_naic_mcts_elite",
+          "deck": "24_n_s_zoroark_ex_naic_10th.csv",
+          "draws": 0,
+          "faults": 0,
+          "loss_by_tag": {
+            "board_wipe": 1
+          },
+          "losses": 1,
+          "n": 8,
+          "opp_agent": "mcts",
+          "tier": "elite",
+          "wilson95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "winrate": 0.875,
+          "wins": 7
+        }
+      ]
+    ]
+  },
+  "issue": "SOT-2558",
+  "n_per_cell": 8,
+  "recordedAt": "2026-08-09T08:16:09Z",
+  "seeds": [
+    9100000,
+    9100001,
+    9100002
+  ],
+  "verdict": {
+    "conclusion": "saturation_is_true",
+    "focus_layer": null,
+    "label": "\u98fd\u548c\u306f\u771f",
+    "rationale": "R* gap is significant (z>4, same sign every seed) but in the REVERSE direction \u2014 the champion rates HIGHER on the leak-free holdout than on the co-adapted frozen field, so the frozen-field ceiling is NOT an over-fit artifact (the co-adapted mirror field is the harder surface). The frozen-field saturation is a genuine hard-opponent ceiling, not co-adaptation. Local tuning on the frozen field is not the lever \u2014 escalate the ladder (data/architecture/external).",
+    "worst_tier": "mid"
+  }
+}
