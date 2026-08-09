@@ -51,6 +51,7 @@ from . import actions
 from .evaluator import HeuristicEvaluator
 from .greedy_agent import GreedyAgent, _COUNT_MAX_CONTEXTS, _YES_CONTEXTS
 from .observation import View, adapt_engine_obs
+from .policy_prior import policy_prior_feature_scores
 from .rule_policy import preferred_count
 from .take_tactics import TacticalGreedyAgent
 
@@ -186,6 +187,28 @@ class PlannerConfig:
     # each single-select decision, so the recorder can label states with the
     # MCTS visit distribution π. No effect on the returned action.
     record_root: bool = False
+    # Hand-crafted PUCT policy prior (SOT-2576, opt-in — default OFF => champion
+    # `_root_candidates` byte-identical, main.py/FABLE_CONFIG never set it). When
+    # True, the ROOT single-select prior blends a softmax over cheap TCG-domain
+    # feature scores (agents/policy_prior.py: finish-KO / develop-before-commit /
+    # build-the-attacker / suppress over-commit) into the existing greedy softmax
+    # prior, front-loading the depth-1 PUCT bandit onto the good moves at low
+    # budget. Only the root single-select is affected; count-selects and in-tree
+    # node priors are unchanged. The feature weights are frozen module constants
+    # (NOT swept here) to keep the prior honest against the leak-free-CV gate.
+    policy_prior: bool = False
+    # Blend weight w in P = (1-w)·P_greedy + w·P_hand (0 => champion prior only,
+    # 1 => hand prior only). Frozen default 0.5 (no holdout weight sweep).
+    policy_prior_weight: float = 0.5
+    # Softmax temperature over the hand feature scores (smaller => sharper).
+    policy_prior_temperature: float = 1.0
+    # Current-HP fraction at or below which the root player's Active counts as
+    # near-KO for the over-commit-suppression rule (rule 4).
+    policy_prior_near_ko_frac: float = 0.35
+    # Optional PUCT exploration-constant override used ONLY when set (None =>
+    # `_select_edge` uses `uct_c`, byte-identical to the champion). Lets a
+    # policy-prior candidate pin its own c_puct without disturbing the default.
+    c_puct: float | None = None
 
 
 @dataclass
@@ -586,9 +609,10 @@ class MctsPlanner:
         if lo == hi == 1:
             order = self._guarded_root_order(view, order)
             picked = order[:cfg.max_root_actions]
-            return ([[i] for i in picked],
-                    _softmax([scores[i] for i in picked],
-                             cfg.prior_temperature))
+            prior = _softmax([scores[i] for i in picked], cfg.prior_temperature)
+            if cfg.policy_prior:
+                prior = self._blend_policy_prior(view, picked, prior)
+            return ([[i] for i in picked], prior)
         # Count selection: greedy's own pick first, then extreme-count
         # top-score sets, then random legal samples for diversity.
         cands = [tuple(sorted(self._prior_agent.choose(view)))]
@@ -603,6 +627,23 @@ class MctsPlanner:
         prior_scores = [sum(scores[i] for i in a) for a in uniq]
         return ([list(a) for a in uniq],
                 _softmax(prior_scores, cfg.prior_temperature))
+
+    def _blend_policy_prior(self, view: View, picked: list,
+                            base_prior: list) -> list:
+        """Blend the hand-crafted policy prior (SOT-2576) into the root prior.
+
+        ``P(a) = (1-w)·P_greedy(a) + w·P_hand(a)`` over the picked root options,
+        where ``P_hand`` is a softmax of the frozen TCG feature scores. Only
+        reached when ``config.policy_prior`` is on, so the champion path is
+        unaffected. The result stays a probability distribution (both inputs sum
+        to 1 and w in [0,1]), so the PUCT selection formula is unchanged."""
+        cfg = self.config
+        feats = policy_prior_feature_scores(
+            view, self.cards, cfg.policy_prior_near_ko_frac)
+        hand = _softmax([feats[i] for i in picked],
+                        cfg.policy_prior_temperature)
+        w = cfg.policy_prior_weight
+        return [(1.0 - w) * b + w * h for b, h in zip(base_prior, hand)]
 
     def _guarded_root_order(self, view: View, order: list) -> list:
         """Suppress non-progress draw actions when deck-out is imminent.
@@ -694,7 +735,7 @@ class MctsPlanner:
 
     def _select_edge(self, node, root_player):
         cfg = self.config
-        c = cfg.uct_c
+        c = cfg.uct_c if cfg.c_puct is None else cfg.c_puct
         edges = node.edges
         total = sum(e[2] for e in edges) + 1
         # Progressive widening: restrict the selectable set to the top-prior
@@ -1093,7 +1134,8 @@ class MctsPlanner:
         scales with sqrt(availability) instead of the champion's sqrt(total
         sibling visits), so an action explored less BECAUSE it is rarely legal
         is not mistaken for one that is genuinely under-visited."""
-        c = self.config.uct_c
+        c = self.config.uct_c if self.config.c_puct is None \
+            else self.config.c_puct
         untried = [i for i, k in enumerate(keys)
                    if node.stats.get(k, (0,))[0] == 0]
         if untried:

@@ -1,0 +1,9 @@
+wrote CV A/B summary -> docs/cv_ab/sot2576_screen.json
+====================================================================
+LEAK-FREE CV A/B (SOT-2559)  seeds=[9100000, 9100001, 9100002]
+  BASE R*=1791.0  per-seed=[1837.5, 1792.4, 1743.0]  faults=0
+  CAND R*=1859.1  per-seed=[1937.5, 1825.7, 1814.2]  faults=0
+  mean_gain=+68.1  improvement_z=1.42 (>4.0)  per_seed_gain=[100.0, 33.2, 71.3]
+  gate: clean=True non_degraded=True z_ok=False all_seeds_up=True
+  VERDICT: NON-PROMOTE
+====================================================================
