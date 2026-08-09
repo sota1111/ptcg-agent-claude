@@ -1,0 +1,68 @@
+{
+  "cv_public_order": {
+    "cv_higher": true,
+    "cv_standing": 0.9014084507042254,
+    "divergence": 0.6814084507042254,
+    "order_consistent": false,
+    "public_standing": 0.22,
+    "tol": 0.15
+  },
+  "frozen_holdout_gap": {
+    "frozen_over_reads": false,
+    "frozen_rstar": 1559.4900556840003,
+    "gap": -396.0797982290387,
+    "holdout_rstar": 1955.569853913039,
+    "significant": true,
+    "z": -10.007188317167335,
+    "z_threshold": 4.0
+  },
+  "gate": {
+    "has_frozen": true,
+    "has_holdout": true,
+    "has_public": true,
+    "pass": true
+  },
+  "harness": "cv_public_gap",
+  "issue": "SOT-2543",
+  "public_trend": {
+    "delta": -15.0,
+    "direction": "higher_is_better",
+    "first": 502.9,
+    "last": 487.9,
+    "n": 3,
+    "net_worse": true,
+    "raw_monotone": "declining",
+    "strictly_monotone": true,
+    "worsening_monotone": true
+  },
+  "recordedAt": "2026-08-09T10:34:27Z",
+  "score_direction": "higher_is_better",
+  "seeds": [
+    9100000,
+    9100001,
+    9100002
+  ],
+  "source_gap_report": "sot2558_gap.json",
+  "three_leg": {
+    "cv_standing": 0.9014084507042254,
+    "frozen_rstar": 1559.4900556840003,
+    "holdout_rstar": 1955.569853913039,
+    "public_latest_rank": 468,
+    "public_latest_score": 487.9,
+    "public_standing": 0.22
+  },
+  "verdict": {
+    "conclusion": "oracle_drift_or_generalization_gap",
+    "label": "oracle\u30c9\u30ea\u30d5\u30c8/\u6c4e\u5316\u30ae\u30e3\u30c3\u30d7\u306e\u7591\u3044",
+    "rationale": "public score is worsening over time while the local CV R* has not regressed \u2014 the local proxy is saturated/blind to the real ladder drop; the CV places the champion near the top of the field (standing=0.901) while the public LB places it far lower (standing=0.220) \u2014 the leak-free holdout opponents are weaker than the real ladder, so the CV absolute level over-reads",
+    "recommendation": "re_anchor",
+    "recommendation_ja": "\u5c40\u6240A/B\u3092\u7d9a\u3051\u305a\u518d\u30a2\u30f3\u30ab\u30ea\u30f3\u30b0\u3078 \u2014 holdout\u3092\u5b9f\u30e9\u30c0\u30fc\u5f37\u5ea6\u3078\u5f37\u5316/oracle\u518d\u69cb\u7bc9\u3057\u3066\u304b\u3089\u6607\u683c\u3092\u5224\u65ad\u3059\u308b\uff08\u4e56\u96e2\u6642\u306f\u60b2\u89b3\u5074=CV\u3092\u4fe1\u3058\u308b\uff09",
+    "signals": {
+      "cv_nonregressed": true,
+      "cv_over_reads_absolute": true,
+      "frozen_overfit_proxy": false,
+      "oracle_drift_suspected": true,
+      "public_worsening": true
+    }
+  }
+}
