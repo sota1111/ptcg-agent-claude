@@ -5,6 +5,9 @@
 /data/
 *.zip
 submission.tar.gz
+# SOT-2596 hedge build artifact + scratch build dir (rebuild via scripts/build_hedge_submission.sh)
+submission_hedge.tar.gz
+/.hedge_build/
 
 # --- Local dev artifacts ---
 venv/
