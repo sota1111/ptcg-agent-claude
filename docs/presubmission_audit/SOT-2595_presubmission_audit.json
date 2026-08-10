@@ -1,0 +1,129 @@
+{
+  "issue": "SOT-2595",
+  "parent": "SOT-2590",
+  "title": "converge-mode pre-submission audit (CV<->public order + exec-compat + fingerprint)",
+  "mode": "converge",
+  "deadline_utc": "2026-08-16",
+  "recordedAt": "2026-08-10T06:20:00Z",
+  "diagnostic_only": true,
+  "champion_behavior_unchanged": true,
+  "competition": {
+    "slug": "pokemon-tcg-ai-battle",
+    "scoring": "relative_rating",
+    "score_direction": "higher_is_better"
+  },
+  "git": {
+    "head": "e6d53b251642daffed5fb71765e2b82932f06e42",
+    "origin_main": "e6d53b251642daffed5fb71765e2b82932f06e42",
+    "champion_play_files_last_commit": "29da434 (2026-07-30, SOT-2172 cycle4 champion maintain)"
+  },
+  "checklist": {
+    "leak_free_cv_run": {
+      "pass": true,
+      "artifact": "docs/cv_holdout/sot2595_cv.json",
+      "seeds": [9100000, 9100001, 9100002],
+      "n_per_cell": 8,
+      "budget_s": 0.08,
+      "rstar": 1823.1,
+      "ci95": [1742.0, 1904.2],
+      "std": 71.7,
+      "per_seed_rstar": [1905.0, 1792.4, 1771.9],
+      "pooled_winrate": 0.823,
+      "pooled_winrate_wilson95": [0.758, 0.874],
+      "leak_free": true,
+      "disjointness": {"opponent_overlap": [], "deck_overlap": [], "seed_overlap": [], "n_holdout_cells": 7, "n_seeds": 3, "seed_band_min": 9100000},
+      "reproduces_reanchored_baseline": {"source": "SOT-2575", "prior_rstar": 1822.4, "delta_rstar": 0.7, "note": "byte-identical champion reproduces the SOT-2575 re-anchored real-ladder holdout within noise"}
+    },
+    "cv_gate_pass": {
+      "pass": true,
+      "faults_total": 0,
+      "faults_zero": true,
+      "min_cell_decided": 21,
+      "min_cell_n": 12,
+      "min_cell_n_met": true
+    },
+    "improvement_z_gt_4": {
+      "applicable": false,
+      "reason": "champion maintain / byte-identical play; no improvement claim, so the z>4 promotion gate is N/A this cycle"
+    },
+    "multi_seed_stability": {
+      "pass": true,
+      "n_seeds": 3,
+      "seed_band_min": 9100000,
+      "per_seed_rstar": [1905.0, 1792.4, 1771.9],
+      "faults_total": 0
+    },
+    "determinism_exec_compat": {
+      "pass": true,
+      "checks": {
+        "no_file_reference_at_import": true,
+        "cwd_independent": true,
+        "submission_agent_instantiable": true,
+        "deck_read_60_cards": true,
+        "initial_agent_call_returns_deck": true,
+        "engine_cg_imported": true
+      },
+      "method": "extract submission.tar.gz -> chdir to extracted agent dir -> exec(main.py) in a globals dict with NO __file__ key -> read_deck_csv()==60 -> SubmissionAgent(...) -> agent({}) returns the 60-card deck",
+      "result": "EXEC_COMPAT_GATE=PASS"
+    },
+    "champion_byte_identical": {
+      "pass": true,
+      "git_diff_exit_code_clean": true,
+      "files": ["main.py", "deck.csv"],
+      "vs": "origin/main and working tree (both clean)"
+    },
+    "unit_tests_green": {
+      "pass": true,
+      "runner": "python3 -m pytest (pytest 9.1.1)",
+      "suites": ["tests/test_cv_holdout.py", "tests/test_cv_public_gap.py", "tests/test_gap_diagnostic.py", "tests/test_submission.py"],
+      "result": "90 passed",
+      "note": "focused offline audit suites; full live-gauntlet suites excluded to avoid live-match hang (see memory: focused offline)"
+    },
+    "artifact_fingerprint_recorded": {
+      "pass": true,
+      "champion_play_files": {
+        "main.py": "sha256:00b51a33e32df827929b22e9d7905bf30b82ecfdb8948b295b517103ff4326a1",
+        "deck.csv": "sha256:42068a1803902756badcfd418f6f348b7901365a281d78af0692cbf2589f0799"
+      },
+      "stable_content_fingerprint": "sha256:47296fe0bf1c161529edbf1a305f8f7bd21e56af3dd655116f3535dce0d22679",
+      "stable_content_fingerprint_def": "order-normalized sha256 over the submitted file set (main.py, deck.csv, agents/**, cg/**; excludes __pycache__/*.pyc), reproducible (mtime-independent)",
+      "subtree_hashes": {
+        "agents": "sha256:02ec529aa1b19b21c57a49563b2402fc7610714688916d372bbe833fe9510c1e",
+        "cg": "sha256:fc414781c94eef660559d24993801f3a111bf2f7cc2432de6438297ab7d47407"
+      },
+      "gate_fingerprint": {
+        "value": "sha256:c20044899210f34934a0251cb309929f1faf040fe067fdf14fadf256eeac1b3e",
+        "def": "control-plane kaggle_targets_submit.sh uses sha256(submission.tar.gz); tar embeds file mtimes so this value is NOT reproducible across rebuilds and is not a content-identity signal",
+        "mtime_sensitive": true
+      }
+    },
+    "deadline_final_window": {
+      "pass": true,
+      "deadline_utc": "2026-08-16",
+      "mode": "converge",
+      "action": "no new axes started; the CV-best champion (byte-identical maintain) is the finalized candidate; submission is owned by parent SOT-2590"
+    }
+  },
+  "cv_public_order": {
+    "artifact": "docs/cv_public_gap/sot2595_gap.json",
+    "order_consistent": false,
+    "divergence": 0.681,
+    "cv_higher": true,
+    "cv_standing": 0.901,
+    "public_standing": 0.220,
+    "public_trend": {"raw": "declining", "worsening_monotone": true, "net_worse": true, "first": 502.9, "last": 487.9, "delta": -15.0},
+    "verdict": "oracle_drift_or_generalization_gap",
+    "recommendation": "re_anchor",
+    "interpretation": "KNOWN, documented divergence: the leak-free CV over-reads the ABSOLUTE level (held-out opponents weaker than the real ladder) while the RELATIVE candidate ordering it produces is leak-free/pessimistic. The oracle was already re-anchored toward real-ladder strength in SOT-2575 (this CV runs on that re-anchored 7-cell field). Per the playbook rule 'on CV<->public divergence trust the pessimistic side = CV', the CV remains the primary KPI for relative candidate selection. In converge mode no NEW re-anchoring axis is started; the divergence is recorded and does not change the champion=CV-best selection.",
+    "affects_submission_decision": false
+  },
+  "fingerprint_delta_vs_prior_submission": {
+    "prior": {"ref": "55375641", "issue": "SOT-2551", "gate_fingerprint": "sha256:7dfe704dc74abde9e533c85c329b8eadfa809087faf63b1dcfb76ea2f4e9b866", "status_at_record": "PENDING", "public_prior": "ref 55250483 public 498.0 (3479b01b)"},
+    "current_champion_play_unchanged": true,
+    "play_files_delta": "NONE — main.py & deck.csv byte-identical since commit 29da434 (2026-07-30, predates ref 55375641); FABLE_CONFIG never enables any opt-in path merged in cycle2/cycle3",
+    "packaged_content_delta": "the agents/ + eval/ tree carries additive, default-OFF code merged after ref 55375641 (SOT-2559 SearchScorer leaf, SOT-2576 PUCT policy prior, SOT-2577 confirm) so the stable content fingerprint differs from the ref-55375641 snapshot, but play behavior is byte-identical",
+    "conclusion": "NON-PROMOTION / no new champion PLAY artifact. There is no behavior-changing artifact to submit this cycle; submission remains the parent SOT-2590 decision."
+  },
+  "submission": {"performed": false, "reason": "diagnostic-only; Kaggle submission is owned by parent SOT-2590 only"},
+  "overall": "PASS"
+}
