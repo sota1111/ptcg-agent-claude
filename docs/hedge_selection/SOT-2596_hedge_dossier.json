@@ -1,0 +1,102 @@
+{
+  "issue": "SOT-2596",
+  "parent": "SOT-2590",
+  "title": "finalize the independent-method hedge candidate for the final-2-slot CV-best x hedge diversification",
+  "mode": "converge",
+  "deadline_utc": "2026-08-16",
+  "recordedAt": "2026-08-10T08:20:00Z",
+  "competition": {"slug": "pokemon-tcg-ai-battle", "scoring": "relative_rating", "score_direction": "higher_is_better"},
+  "diagnostic_only": true,
+  "submission_performed": false,
+  "submission_owner": "parent SOT-2590",
+  "git": {"head_at_record": "bc44144", "champion_play_files_last_commit": "29da434 (2026-07-30, SOT-2172 cycle4 champion maintain)"},
+
+  "final_two_slot_contract": {
+    "policy": "CV-best (primary) x independent-method hedge (second slot); a public-best single pick is FORBIDDEN (rogii re-prevention)",
+    "public_best_single_pick": false,
+    "rationale": "the public LB is declining (502.9->487.9) and DIVERGENT from the leak-free CV (SOT-2595 order divergence 0.681); per the playbook 'trust the pessimistic side = CV' the two slots are chosen on the leak-free CV + method independence, NOT on public rank"
+  },
+
+  "primary_slot": {
+    "candidate": "champion (determinized MCTS, HeuristicEvaluator leaf)",
+    "why_primary": "the CV-selected incumbent: it is the only config that meets the full relative_rating promotion contract (non-degradation AND improvement z>4 AND all-seeds-up) as the maintained champion, and it has the LOWEST per-seed variance (sem 31.1) i.e. the most reliable rating on the leak-free field. The challenger's nominally higher mean does NOT survive significance/unanimity (see hedge), so the champion remains the primary.",
+    "play_files_byte_identical": true,
+    "main_py_sha256": "sha256:00b51a33e32df827929b22e9d7905bf30b82ecfdb8948b295b517103ff4326a1",
+    "deck_csv_sha256": "sha256:42068a1803902756badcfd418f6f348b7901365a281d78af0692cbf2589f0799",
+    "artifact": "submission.tar.gz (gitignored build)",
+    "audit": "docs/hedge_selection/sot2596_champion_audit.json",
+    "stable_content_fingerprint": "sha256:2ad2dff2a9624ae507e650d50a9497324f0d1a393df41cfc8a01c924388fda65",
+    "exec_compat_gate": "PASS",
+    "wired_leaf_evaluator": "HeuristicEvaluator"
+  },
+
+  "hedge_slot": {
+    "candidate": "SearchScorer leaf-ON (agents/evaluator.py::SearchScorerEvaluator, opt-in leaf_scorer='searchscorer')",
+    "provenance": ["SOT-2559 (leak-free CV +109.9 R*, z=3.70, all-seeds-up, NON-PROMOTE)", "SOT-2577 (re-anchored real-ladder field higher-power confirm z=-0.40, NON-PROMOTE)"],
+    "method_independence": {
+      "independent": true,
+      "axis": "leaf value function",
+      "detail": "the champion scores MCTS leaves with the plain HeuristicEvaluator; the hedge swaps in the SearchScorer-style leaf that ADDS three attribute-only positional terms (ss_active_energy attacker-readiness, saturating ss_bench_presence board-wipe insurance, convex ss_prize_pressure prize-race urgency). Same deck, same search parameters, same fallback chain -> the ONLY method delta is the leaf evaluation function, so the two artifacts fail (or win) for DIFFERENT reasons = genuine hedge diversification, not a tuned twin of the champion",
+      "same_deck_as_champion": true
+    },
+    "artifact": "submission_hedge.tar.gz (gitignored build via scripts/build_hedge_submission.sh)",
+    "build": "scripts/build_hedge_submission.sh generates a hedge main.py by inserting one key ('leaf_scorer':'searchscorer') into FABLE_CONFIG; champion main.py/deck.csv are never touched",
+    "audit": "docs/hedge_selection/sot2596_hedge_audit.json",
+    "hedge_main_py_sha256": "sha256:13b28e00b8cd0920bdc6037c7fdd1263dae434b3ffc52597483aaf4bb9034a6b",
+    "deck_csv_sha256": "sha256:42068a1803902756badcfd418f6f348b7901365a281d78af0692cbf2589f0799",
+    "stable_content_fingerprint": "sha256:b7bb6088e2be9688581a251076e551b58861bad7b364203d15d3203889a4c3da",
+    "gate_fingerprint": "sha256:185cbe3d4f012b1519664900e7ceabd7d660dc955bfd03373bf1784650fdd071",
+    "exec_compat_gate": "PASS",
+    "wired_leaf_evaluator": "SearchScorerEvaluator"
+  },
+
+  "fingerprint_distinct": {
+    "distinct": true,
+    "method": "scripts/audit_submission.py stable_content_fingerprint (order-normalized sha256 over main.py+deck.csv+agents/**+cg/**, mtime-independent), computed by the SAME tool for both artifacts",
+    "champion": "sha256:2ad2dff2a9624ae507e650d50a9497324f0d1a393df41cfc8a01c924388fda65",
+    "hedge": "sha256:b7bb6088e2be9688581a251076e551b58861bad7b364203d15d3203889a4c3da",
+    "delta_source": "main.py differs by exactly one FABLE_CONFIG key (leaf_scorer='searchscorer'); deck.csv byte-identical; agents/ + cg/ subtrees identical",
+    "champion_main_py_reproduces_sot2595_record": true
+  },
+
+  "leak_free_cv_ab": {
+    "artifact": "docs/cv_ab/sot2596_hedge_ab.json",
+    "harness": "eval/cv_holdout.py ab (isolated leaf swap; opponent pool built ONCE from the champion config and shared by both arms => leak-free, paired per-seed)",
+    "seeds": [9100000, 9100001, 9100002],
+    "n_per_cell": 8,
+    "budget_s": 0.08,
+    "leak_free": true,
+    "disjointness": {"opponent_overlap": [], "deck_overlap": [], "seed_overlap": [], "n_holdout_cells": 7},
+    "base_champion": {"rstar": 1764.4, "ci95": [1703.6, 1825.3], "sem": 31.1, "per_seed": [1724.7, 1743.0, 1825.7], "faults": 0, "min_cell_decided": 22, "pooled_winrate": 0.771},
+    "cand_hedge": {"rstar": 1961.8, "ci95": [1767.4, 2156.1], "sem": 99.2, "per_seed": [2150.3, 1920.7, 1814.2], "faults": 0, "min_cell_decided": 22, "pooled_winrate": 0.892},
+    "mean_gain": 197.3,
+    "per_seed_gain": [425.6, 177.8, -11.4],
+    "improvement_z": 1.90,
+    "z_threshold": 4.0,
+    "gate": {"both_arms_clean": true, "non_degraded": true, "improvement_z_ok": false, "all_seeds_up": false},
+    "verdict": "NON-PROMOTE",
+    "faults_total": 0
+  },
+
+  "selection_reasoning": {
+    "cv_best_primary": "champion",
+    "hedge": "SearchScorer leaf-ON",
+    "gap_definition": "mean R* gap (hedge - champion) on the shared leak-free holdout",
+    "gap_rstar_mean": 197.3,
+    "gap_significance_z": 1.90,
+    "gap_below_promotion_bar": true,
+    "reanchored_field_confirm_z": -0.40,
+    "why_hedge_not_promoted": "the challenger's leaf shows a large POSITIVE central tendency on this holdout (+197 R* mean, 2/3 seeds strongly up, pooled wr 0.77->0.89) but it FAILS the pre-registered promotion contract: improvement z=1.90 < 4.0 AND one seed (9100002) regresses (-11.4), and the higher-power SOT-2577 confirm on the re-anchored real-ladder field gave z=-0.40, indicating the holdout gain is substantially oracle-drift / held-out-field artifact rather than a real-ladder edge. Therefore it must NOT replace the champion.",
+    "why_valid_hedge": "the SAME evidence that blocks promotion makes it an ideal SECOND-slot hedge: it is method-independent (different leaf value function), exec-compat, faults=0, byte-distinct fingerprint, and high-upside/high-variance (sem 99.2 vs 31.1). If the real ladder actually rewards attacker-readiness/board-resilience (the terms the champion lacks), the hedge captures a large gain the champion cannot; if not, the champion (primary) covers the downside. This is exactly the CV-best x independent-method diversification the final-2-slot contract calls for.",
+    "not_public_best_single_pick": "NEITHER slot is chosen on public rank; public is declining and CV-divergent (SOT-2595). Both slots are chosen on the leak-free CV + method independence.",
+    "champion_byte_identical": true
+  },
+
+  "acceptance": {
+    "independent_hedge_finalized": true,
+    "hedge_leak_free_cv_machine_readable": true,
+    "hedge_exec_compat_pass_distinct_fingerprint": true,
+    "selection_reasoning_recorded_public_pick_excluded": true,
+    "champion_play_files_byte_identical": true
+  }
+}

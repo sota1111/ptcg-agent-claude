@@ -1,0 +1,28 @@
+{
+  "artifact": "/workspaces/ptcg-agent-claude/submission.tar.gz",
+  "gate_fingerprint": "sha256:c20044899210f34934a0251cb309929f1faf040fe067fdf14fadf256eeac1b3e",
+  "gate_fingerprint_def": "sha256(tar.gz); reproducible here because the tar is built sorted with a fixed mtime",
+  "file_sha256": {
+    "main.py": "sha256:00b51a33e32df827929b22e9d7905bf30b82ecfdb8948b295b517103ff4326a1",
+    "deck.csv": "sha256:42068a1803902756badcfd418f6f348b7901365a281d78af0692cbf2589f0799"
+  },
+  "stable_content_fingerprint": "sha256:2ad2dff2a9624ae507e650d50a9497324f0d1a393df41cfc8a01c924388fda65",
+  "stable_content_fingerprint_def": "order-normalized sha256 over main.py, deck.csv, agents/**, cg/** (excludes __pycache__/*.pyc, symlinks); mtime-independent",
+  "subtree_hashes": {
+    "agents": "sha256:987110515d22147d374fc4ec09c91a72aa13c98bfb2a8a3c49f6f0e5dd9a154e",
+    "cg": "sha256:cf8aa2f532cb58a1a55be87c4bdc586029dd7e8d19fb1844acdce66692d7e74e"
+  },
+  "exec_compat_gate": {
+    "pass": true,
+    "checks": {
+      "no_file_reference_at_import": true,
+      "cwd_independent": true,
+      "deck_read_60_cards": true,
+      "submission_agent_instantiable": true,
+      "initial_agent_call_returns_deck": true,
+      "engine_cg_imported": true,
+      "wired_leaf_evaluator": "HeuristicEvaluator",
+      "leaf_matches_expected": true
+    }
+  }
+}
