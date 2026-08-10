@@ -51,3 +51,12 @@ python3 eval/cv_holdout.py summary docs/cv_holdout/cv.json
   weak→elite anchor 帯、mcts 相手は budget 摂動済みで共適応ミラーではない）。
 - champion は `main.py` の `FABLE_CONFIG` + `deck.csv` を **無改変**で使用（diagnostic-only）。
 - 詳細な理由と契約は `eval/cv_holdout.py` の module docstring を参照。
+
+## 提出前チェックリスト 通過記録（converge mode audits）
+
+各サイクルの提出前監査（チェックリスト各項の可否・leak-free CV↔public order・exec互換・fingerprint 異同）は
+`docs/presubmission_audit/` に machine-readable（JSON）＋人間可読（MD）で残す。
+
+- SOT-2595（cycle4, deadline 2026-08-16）: [`docs/presubmission_audit/SOT-2595_presubmission_audit.md`](../presubmission_audit/SOT-2595_presubmission_audit.md)
+  — 総合 PASS / champion byte-identical maintain（新PLAY artifact なし）/ CV R*=1823.1 gate PASS faults=0 /
+  exec互換 PASS / CV↔public order は既知の oracle-drift（悲観側=CVを信じる）。提出は親 SOT-2590。

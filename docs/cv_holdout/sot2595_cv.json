@@ -1,0 +1,188 @@
+{
+  "harness": "leak_free_cv_holdout",
+  "issue": "SOT-2557",
+  "recordedAt": "2026-08-10T05:18:29Z",
+  "seeds": [
+    9100000,
+    9100001,
+    9100002
+  ],
+  "n_per_cell": 8,
+  "budget_s": 0.08,
+  "champion_entry": "main.py",
+  "champion_deck": "deck.csv",
+  "disjointness": {
+    "leak_free": true,
+    "opponent_overlap": [],
+    "deck_overlap": [],
+    "seed_overlap": [],
+    "n_holdout_cells": 7,
+    "n_seeds": 3,
+    "seed_band_min": 9100000
+  },
+  "rating": {
+    "mean": 1823.110958468169,
+    "std": 71.67079705547837,
+    "sem": 41.37915397301548,
+    "ci95": [
+      1742.0093069703212,
+      1904.2126099660168
+    ],
+    "n_seeds": 3
+  },
+  "per_seed_rstar": [
+    1905.0149693153799,
+    1792.4304137937725,
+    1771.8874922953546
+  ],
+  "pooled_winrate": {
+    "wins": 135,
+    "losses": 29,
+    "winrate": 0.823170731707317,
+    "wilson95": [
+      0.7575829663998186,
+      0.8739654051693317
+    ],
+    "n_decided": 164
+  },
+  "cells": [
+    {
+      "cell": "hold_hydrapple_greedy",
+      "tier": "weak",
+      "anchor": 1330.0,
+      "opp_agent": "greedy",
+      "deck": "06_hydrapple.csv",
+      "wins": 21,
+      "losses": 3,
+      "draws": 0,
+      "faults": 0,
+      "n": 24,
+      "decided": 24,
+      "winrate": 0.875,
+      "wilson95": [
+        0.6899611872949993,
+        0.9565566591987655
+      ]
+    },
+    {
+      "cell": "hold_slowking_tactical",
+      "tier": "mid",
+      "anchor": 1380.0,
+      "opp_agent": "tactical-greedy",
+      "deck": "09_slowking.csv",
+      "wins": 17,
+      "losses": 4,
+      "draws": 3,
+      "faults": 0,
+      "n": 24,
+      "decided": 21,
+      "winrate": 0.8095238095238095,
+      "wilson95": [
+        0.5999943530979508,
+        0.9233243494723822
+      ]
+    },
+    {
+      "cell": "hold_typhlosion_mcts_low",
+      "tier": "near_peer",
+      "anchor": 1470.0,
+      "opp_agent": "mcts",
+      "deck": "19_ethan_s_typhlosion.csv",
+      "wins": 23,
+      "losses": 1,
+      "draws": 0,
+      "faults": 0,
+      "n": 24,
+      "decided": 24,
+      "winrate": 0.9583333333333334,
+      "wilson95": [
+        0.7975819352134406,
+        0.9926065438344942
+      ]
+    },
+    {
+      "cell": "hold_crustle_antiex_mcts",
+      "tier": "anti_ex",
+      "anchor": 1520.0,
+      "opp_agent": "mcts",
+      "deck": "16_crustle_mysterious_rock_inn.csv",
+      "wins": 13,
+      "losses": 11,
+      "draws": 0,
+      "faults": 0,
+      "n": 24,
+      "decided": 24,
+      "winrate": 0.5416666666666666,
+      "wilson95": [
+        0.3507486535891948,
+        0.72108666268789
+      ]
+    },
+    {
+      "cell": "hold_mewtwo_mcts_peer",
+      "tier": "peer",
+      "anchor": 1560.0,
+      "opp_agent": "mcts",
+      "deck": "17_rocket_s_mewtwo_ex.csv",
+      "wins": 20,
+      "losses": 4,
+      "draws": 0,
+      "faults": 0,
+      "n": 24,
+      "decided": 24,
+      "winrate": 0.8333333333333334,
+      "wilson95": [
+        0.6414692935030095,
+        0.9332132367136705
+      ]
+    },
+    {
+      "cell": "hold_slowking_naic_mcts_high",
+      "tier": "strong",
+      "anchor": 1660.0,
+      "opp_agent": "mcts",
+      "deck": "23_slowking_naic_4th.csv",
+      "wins": 18,
+      "losses": 5,
+      "draws": 1,
+      "faults": 0,
+      "n": 24,
+      "decided": 23,
+      "winrate": 0.782608695652174,
+      "wilson95": [
+        0.5809651698373599,
+        0.9033602197341379
+      ]
+    },
+    {
+      "cell": "hold_zoroark_naic_mcts_elite",
+      "tier": "elite",
+      "anchor": 1760.0,
+      "opp_agent": "mcts",
+      "deck": "24_n_s_zoroark_ex_naic_10th.csv",
+      "wins": 23,
+      "losses": 1,
+      "draws": 0,
+      "faults": 0,
+      "n": 24,
+      "decided": 24,
+      "winrate": 0.9583333333333334,
+      "wilson95": [
+        0.7975819352134406,
+        0.9926065438344942
+      ]
+    }
+  ],
+  "faults_total": 0,
+  "min_cell_decided": 21,
+  "gate": {
+    "faults_zero": true,
+    "min_cell_n_met": true,
+    "min_cell_n": 12,
+    "pass": true
+  },
+  "improvement_gate": {
+    "z_threshold": 4.0,
+    "note": "R* improvement claims require z>4 vs a reference arm; z in (2,4] is a likely false positive (Orbit Wars)."
+  }
+}
